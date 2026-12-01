@@ -1,0 +1,1433 @@
+﻿2024/09/04 12:26:18
+Start to make bin...
+ndl_Ani_number:1
+Needle_Ani_Number:1
+Get UI message
+
+Get page widget data...
+Page_Number:44
+
+Page 0 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0000.cfg
+Page picture Name: 
+Page color: RGBColor(0,0,0)
+Page User Name: Boot Animation
+
+Page 1 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0001.cfg
+Page picture Name: 0001.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Function Selection Interface-1
+
+Page 2 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0002.cfg
+Page picture Name: 0002.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Function Selection Interface-2
+
+Page 3 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0003.cfg
+Page picture Name: 0003.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Function Selection Interface-3
+
+Page 4 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0004.cfg
+Page picture Name: 0004.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Button
+
+Page 5 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0005.cfg
+
+Page 6 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0006.cfg
+Page picture Name: 0006.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Popup  Box-1
+
+Page 7 backImageW.H = 271, 242
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0007.cfg
+Page picture Name: 0007.jpg
+Page color: RGBColor(255,255,255)
+Page User Name: Popup  Box-2
+
+Page 8 backImageW.H = 80, 200
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0008.cfg
+Page picture Name: 0015.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Popup  Box-3
+
+Page 9 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0009.cfg
+Page picture Name: 0009.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Icon+Variable Button
+
+Page 10 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0010.cfg
+Page picture Name: 0010.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Icon+Multi Variable-1
+
+Page 11 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0011.cfg
+Page picture Name: 0011.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Icon+Multi Variable-2
+
+Page 12 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0012.cfg
+Page picture Name: 0012.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Circular Progress
+
+Page 13 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0013.cfg
+Page picture Name: 0013.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Slider
+
+Page 14 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0014.cfg
+Page picture Name: 0014.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: String Lable+Keyboard
+
+Page 15 backImageW.H = 302, 398
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0015.cfg
+Page picture Name: 0015.bmp
+Page color: RGBColor(0,0,0)
+Page User Name: Password Keyboard-1
+
+Page 16 backImageW.H = 302, 398
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0016.cfg
+Page picture Name: 
+Page color: RGBColor(0,0,0)
+Page User Name: Password Keyboard-2
+
+Page 17 backImageW.H = 302, 398
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0017.cfg
+Page picture Name: 0015.bmp
+Page color: RGBColor(0,0,0)
+Page User Name: Password Keyboard-1
+
+Page 18 backImageW.H = 302, 398
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0018.cfg
+Page picture Name: 
+Page color: RGBColor(0,0,0)
+Page User Name: Number Keyboard-2
+
+Page 19 backImageW.H = 300, 600
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0019.cfg
+Page picture Name: 0020.png,RGBColor(0,0,0),英文键盘1-1
+Page color: 
+Page User Name: 
+
+Page 20 backImageW.H = 300, 600
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0020.cfg
+Page picture Name: 
+Page color: RGBColor(0,0,0)
+Page User Name: English Keyboard Input-2
+
+Page 21 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0021.cfg
+
+Page 22 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0022.cfg
+
+Page 23 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0023.cfg
+Page picture Name: 0023.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Text Scroll
+
+Page 24 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0024.cfg
+Page picture Name: 0023.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Text Number
+
+Page 25 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0025.cfg
+Page picture Name: 0023.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Graphic Number
+
+Page 26 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0026.cfg
+Page picture Name: 0028.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Analog/Digital Clock
+
+Page 27 backImageW.H = 286, 375
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0027.cfg
+Page picture Name: 0030.png
+Page color: RGBColor(0,0,0)
+Page User Name: Popup for Date Set
+
+Page 28 backImageW.H = 286, 375
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0028.cfg
+Page picture Name: 0030.png
+Page color: RGBColor(0,0,0)
+Page User Name: Popup forTime Set
+
+Page 29 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0029.cfg
+Page picture Name: 0032.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Timer-1
+
+Page 30 backImageW.H = 310, 310
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0030.cfg
+Page picture Name: 
+Page color: RGBColor(0,0,0)
+Page User Name: Timer-2
+
+Page 31 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0031.cfg
+Page picture Name: 
+Page color: 0031_RGBColor(0,0,0)
+Page User Name: GIF
+
+Page 32 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0032.cfg
+Page picture Name: 
+Page color: 0032_RGBColor(0,0,0)
+Page User Name: QR Code
+
+Page 33 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0033.cfg
+Page picture Name: 0036.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Audio Play
+
+Page 34 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0034.cfg
+Page picture Name: 
+Page color: 0034_RGBColor(0,0,0)
+Page User Name: Progress Bar
+
+Page 35 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0035.cfg
+
+Page 36 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0036.cfg
+Page picture Name: 26
+Page color: RGBColor(0,0,0)
+Page User Name: autoVar_3
+
+Page 37 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0037.cfg
+Page picture Name: 
+Page color: 0037_RGBColor(0,0,0)
+Page User Name: Trend Graph
+
+Page 38 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0038.cfg
+Page picture Name: 0041.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Encoder
+
+Page 39 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0039.cfg
+Page picture Name: RGBColor(0,0,0)
+Page color: RGBColor(0,0,0)
+Page User Name: blank
+
+Page 40 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0040.cfg
+Page picture Name: 
+Page color: 0040_RGBColor(0,0,0)
+Page User Name: Needle
+
+Page 41 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0041.cfg
+Page picture Name: 
+Page color: 0041_RGBColor(0,0,0)
+Page User Name: Brightness
+
+Page 42 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0042.cfg
+Page picture Name: 0044.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Multi Language-1
+
+Page 43 backImageW.H = 320, 960
+page_cfg_name: F:/U2/BD_Project/已发布/Project_Widgets_960x320/Plugin/Page0043.cfg
+Page picture Name: 0023.jpg
+Page color: RGBColor(0,0,0)
+Page User Name: Multi Language-2
+Make Page_para_all.bin
+
+Font_Number:22
+Scan fontbin: F:/U2/BD_Project/已发布/Project_Widgets_960x320/FontBin/08_Font-YaheiLight_45x45_2bit.bin ...
+Scan fontbin: F:/U2/BD_Project/已发布/Project_Widgets_960x320/FontBin/21_Font-7-Segment_Bold_100x60.bin ...
+Make Font_all.bin
+
+Make Label MultiLanguage bin...
+MultiLang_Msg_Addr:0x00A8E904
+lang_num = 1
+
+wav_count:5
+Scan wav: 0000_Wav.bin ...
+Scan wav: 0001_Wav.bin ...
+Scan wav: 0002_Wav.bin ...
+Scan wav: 0003_Wav.bin ...
+Scan wav: 0004_Wav.bin ...
+Make Wav_all.bin
+
+Gif_Number: 17
+Page30: gif_0:0020_Gifxxx isn't in the Gif folder
+Scan gif: 0001.gif ...
+Scan gif: 0002.gif ...
+Scan gif: 0003.gif ...
+Scan gif: 0004.gif ...
+Scan gif: 0005.gif ...
+Scan gif: 0006.gif ...
+Scan gif: 0007.gif ...
+Scan gif: 0008.gif ...
+Scan gif: 0009.gif ...
+Scan gif: 0010.gif ...
+Scan gif: 0011.gif ...
+Scan gif: 0012.gif ...
+Scan gif: 0013.gif ...
+Gif number:17
+Make Gif_all.bin
+
+Page_Number: 44
+
+Picture list----
+0000.jpg
+0001.jpg
+0002.jpg
+0003.jpg
+0004.jpg
+0005.jpg
+0006.jpg
+0008.png
+0021.jpg
+0009.jpg
+0010.jpg
+0011.jpg
+0012.jpg
+0013.jpg
+0014.jpg
+0015.jpg
+0016.jpg
+0017.jpg
+0018.jpg
+0020.png
+0019.png
+RGBColor(0,0,0)
+RGBColor(0,0,0)
+0023.jpg
+0026.jpg
+0027.jpg
+0028.jpg
+0030.png
+0031.png
+0032.jpg
+0033.png
+0034.jpg
+0035.jpg
+0036.jpg
+0037.jpg
+0038.jpg
+0039.jpg
+0040.jpg
+0041.jpg
+RGBColor(0,0,0)
+0042.jpg
+0043.jpg
+0044.jpg
+0023.jpg
+Picture list----
+Page0: 0000.jpg
+Scan image:0000.jpg ...
+
+Page1: 0001.jpg
+Scan image:0001.jpg ...
+
+Page2: 0002.jpg
+Scan image:0002.jpg ...
+
+Page3: 0003.jpg
+Scan image:0003.jpg ...
+
+Page4: 0004.jpg
+Scan image:0004.jpg ...
+
+Page5: 0005.jpg
+Scan image:0005.jpg ...
+
+Page6: 0006.jpg
+Scan image:0006.jpg ...
+
+Page7: 0008.png
+Scan image:0008.png ...
+
+Page8: 0021.jpg
+Scan image:0021.jpg ...
+
+Page9: 0009.jpg
+Scan image:0009.jpg ...
+
+Page10: 0010.jpg
+Scan image:0010.jpg ...
+
+Page11: 0011.jpg
+Scan image:0011.jpg ...
+
+Page12: 0012.jpg
+Scan image:0012.jpg ...
+
+Page13: 0013.jpg
+Scan image:0013.jpg ...
+
+Page14: 0014.jpg
+Scan image:0014.jpg ...
+
+Page15: 0015.jpg
+Scan image:0015.jpg ...
+
+Page16: 0016.jpg
+Scan image:0016.jpg ...
+
+Page17: 0017.jpg
+Scan image:0017.jpg ...
+
+Page18: 0018.jpg
+Scan image:0018.jpg ...
+
+Page19: 0020.png
+Scan image:0020.png ...
+
+Page20: 0019.png
+Scan image:0019.png ...
+
+Page21: RGBColor(0,0,0)
+
+Page22: RGBColor(0,0,0)
+
+Page23: 0023.jpg
+Scan image:0023.jpg ...
+
+Page24: 0026.jpg
+Scan image:0026.jpg ...
+
+Page25: 0027.jpg
+Scan image:0027.jpg ...
+
+Page26: 0028.jpg
+Scan image:0028.jpg ...
+
+Page27: 0030.png
+Scan image:0030.png ...
+
+Page28: 0031.png
+Scan image:0031.png ...
+
+Page29: 0032.jpg
+Scan image:0032.jpg ...
+
+Page30: 0033.png
+Scan image:0033.png ...
+
+Page31: 0034.jpg
+Scan image:0034.jpg ...
+
+Page32: 0035.jpg
+Scan image:0035.jpg ...
+
+Page33: 0036.jpg
+Scan image:0036.jpg ...
+
+Page34: 0037.jpg
+Scan image:0037.jpg ...
+
+Page35: 0038.jpg
+Scan image:0038.jpg ...
+
+Page36: 0039.jpg
+Scan image:0039.jpg ...
+
+Page37: 0040.jpg
+Scan image:0040.jpg ...
+
+Page38: 0041.jpg
+Scan image:0041.jpg ...
+
+Page39: RGBColor(0,0,0)
+
+Page40: 0042.jpg
+Scan image:0042.jpg ...
+
+Page41: 0043.jpg
+Scan image:0043.jpg ...
+
+Page42: 0044.jpg
+Scan image:0044.jpg ...
+
+Page43: 0023.jpg
+
+Make Picture_all.bin
+
+Icon_number: 676
+needle Icon_number: 58
+Page9: icon_12:, the Icon's eImage is missing
+Page9: icon_11:, the Icon's eImage is missing
+Page9: icon_10:, the Icon's eImage is missing
+Page9: icon_9:, the Icon's eImage is missing
+Page9: icon_8:, the Icon's eImage is missing
+Page9: icon_7:, the Icon's eImage is missing
+Page9: icon_6:, the Icon's eImage is missing
+Page9: icon_5:, the Icon's eImage is missing
+Page9: icon_4:, the Icon's eImage is missing
+Page9: icon_3:, the Icon's eImage is missing
+Page9: icon_2:, the Icon's eImage is missing
+Page11: uitimer_0:, the Icon's firstImage is missing
+Page12: rtouch_0:, the Icon's firstImage or lastImage is missing
+Page31: icon_10:, the Icon's eImage is missing
+Page31: icon_9:, the Icon's eImage is missing
+Page31: icon_8:, the Icon's eImage is missing
+Page31: icon_7:, the Icon's eImage is missing
+Page31: icon_6:, the Icon's eImage is missing
+Page31: icon_5:, the Icon's imageData is multiple modes
+Page31: icon_5:, the Icon's eImage is missing
+Page31: icon_4:, the Icon's imageData is multiple modes
+Page31: icon_4:, the Icon's eImage is missing
+Page31: icon_3:, the Icon's imageData is multiple modes
+Page31: icon_3:, the Icon's eImage is missing
+Page31: icon_2:, the Icon's imageData is multiple modes
+Page31: icon_2:, the Icon's eImage is missing
+Page31: icon_1:, the Icon's eImage is missing
+Page31: icon_0:, the Icon's eImage is missing
+Page33: icon_3:, the Icon's eImage is missing
+Page33: icon_2:, the Icon's eImage is missing
+Page33: icon_1:, the Icon's eImage is missing
+Page33: icon_0:, the Icon's eImage is missing
+Page36: icon_9:, the Icon's eImage is missing
+Page36: icon_8:, the Icon's eImage is missing
+Page36: icon_7:, the Icon's eImage is missing
+Page36: icon_6:, the Icon's eImage is missing
+Page36: icon_5:, the Icon's eImage is missing
+Page36: icon_3:, the Icon's eImage is missing
+Page36: icon_2:, the Icon's eImage is missing
+Page36: icon_1:, the Icon's eImage is missing
+Page38: icon_11:, the Icon's eImage is missing
+Page38: icon_10:, the Icon's eImage is missing
+Page38: icon_9:, the Icon's eImage is missing
+Page38: icon_8:, the Icon's eImage is missing
+Page38: icon_7:, the Icon's eImage is missing
+Page38: icon_6:, the Icon's eImage is missing
+Page38: icon_5:, the Icon's eImage is missing
+Page38: icon_4:, the Icon's eImage is missing
+Page38: icon_3:, the Icon's eImage is missing
+Page38: icon_2:, the Icon's eImage is missing
+Page38: icon_1:, the Icon's eImage is missing
+Page38: icon_0:, the Icon's eImage is missing
+Page40: needle_0:, the needle's firstImage or lastImage is missing
+Page42: icon_9:, the Icon's eImage is missing
+Page42: icon_8:, the Icon's eImage is missing
+Page42: icon_7:, the Icon's eImage is missing
+Page42: icon_6:, the Icon's eImage is missing
+Page42: icon_5:, the Icon's eImage is missing
+Page42: icon_4:, the Icon's eImage is missing
+Page42: icon_3:, the Icon's eImage is missing
+Page42: icon_2:, the Icon's eImage is missing
+Page42: icon_1:, the Icon's eImage is missing
+Page42: icon_0:, the Icon's eImage is missing
+Scan icon: 0000.png ...
+Scan icon: 0001.png ...
+Scan icon: 0002.png ...
+Scan icon: 0003.jpg ...
+Scan icon: 0004.jpg ...
+Scan icon: 0005.jpg ...
+Scan icon: 0006.jpg ...
+Scan icon: 0007.jpg ...
+Scan icon: 0008.jpg ...
+Scan icon: 0009.png ...
+Scan icon: 0010.png ...
+Scan icon: 0011.png ...
+Scan icon: 0012.png ...
+Scan icon: 0013.png ...
+Scan icon: 0014.png ...
+Scan icon: 0015.png ...
+Scan icon: 0016.png ...
+Scan icon: 0017.png ...
+Scan icon: 0018.png ...
+Scan icon: 0019.png ...
+Scan icon: 0020.png ...
+Scan icon: 0023.png ...
+Scan icon: 0024.jpg ...
+Scan icon: 0025.jpg ...
+Scan icon: 0026.jpg ...
+Scan icon: 0027.jpg ...
+Scan icon: 0028.png ...
+Scan icon: 0029.png ...
+Scan icon: 0030.png ...
+Scan icon: 0031.png ...
+Scan icon: 0032.png ...
+Scan icon: 0033.png ...
+The icon 34 does not exist!
+
+Scan icon: 0035.jpg ...
+Scan icon: 0036.jpg ...
+Scan icon: 0037.jpg ...
+Scan icon: 0038.jpg ...
+Scan icon: 0039.jpg ...
+Scan icon: 0040.jpg ...
+Scan icon: 0041.jpg ...
+Scan icon: 0042.jpg ...
+The icon 44 does not exist!
+
+The icon 45 does not exist!
+
+The icon 46 does not exist!
+
+The icon 47 does not exist!
+
+The icon 48 does not exist!
+
+The icon 49 does not exist!
+
+Scan icon: 0050.jpg ...
+Scan icon: 0051.jpg ...
+Scan icon: 0052.jpg ...
+Scan icon: 0053.jpg ...
+Scan icon: 0054.jpg ...
+Scan icon: 0055.jpg ...
+Scan icon: 0056.jpg ...
+Scan icon: 0057.jpg ...
+Scan icon: 0058.jpg ...
+Scan icon: 0059.jpg ...
+Scan icon: 0060.jpg ...
+Scan icon: 0061.jpg ...
+Scan icon: 0062.jpg ...
+Scan icon: 0063.jpg ...
+Scan icon: 0064.jpg ...
+Scan icon: 0065.jpg ...
+Scan icon: 0066.png ...
+Scan icon: 0067.png ...
+The icon 68 does not exist!
+
+The icon 69 does not exist!
+
+Scan icon: 0070.png ...
+Scan icon: 0071.png ...
+Scan icon: 0083.png ...
+Scan icon: 0084.png ...
+Scan icon: 0085.png ...
+Scan icon: 0086.png ...
+Scan icon: 0087.png ...
+Scan icon: 0088.png ...
+Scan icon: 0089.png ...
+Scan icon: 0090.png ...
+Scan icon: 0091.png ...
+Scan icon: 0092.png ...
+Scan icon: 0093.png ...
+Scan icon: 0094.png ...
+Scan icon: 0095.png ...
+The icon 96 does not exist!
+
+The icon 97 does not exist!
+
+The icon 98 does not exist!
+
+The icon 99 does not exist!
+
+Scan icon: 0100.png ...
+Scan icon: 0101.png ...
+Scan icon: 0102.png ...
+Scan icon: 0103.png ...
+The icon 104 does not exist!
+
+The icon 105 does not exist!
+
+The icon 116 does not exist!
+
+The icon 117 does not exist!
+
+The icon 118 does not exist!
+
+The icon 119 does not exist!
+
+Scan icon: 0131.png ...
+Scan icon: 0132.png ...
+Scan icon: 0133.png ...
+Scan icon: 0134.png ...
+Scan icon: 0135.png ...
+Scan icon: 0136.png ...
+Scan icon: 0137.png ...
+Scan icon: 0138.png ...
+Scan icon: 0139.png ...
+Scan icon: 0140.png ...
+Scan icon: 0141.png ...
+Scan icon: 0142.png ...
+Scan icon: 0143.png ...
+Scan icon: 0144.png ...
+Scan icon: 0145.png ...
+Scan icon: 0146.png ...
+Scan icon: 0147.png ...
+Scan icon: 0148.png ...
+The icon 149 does not exist!
+
+Scan icon: 0150.png ...
+Scan icon: 0151.png ...
+Scan icon: 0152.png ...
+Scan icon: 0153.png ...
+Scan icon: 0154.png ...
+Scan icon: 0155.png ...
+Scan icon: 0156.png ...
+Scan icon: 0157.png ...
+Scan icon: 0158.png ...
+Scan icon: 0159.png ...
+Scan icon: 0160.png ...
+Scan icon: 0161.png ...
+Scan icon: 0162.png ...
+The icon 163 does not exist!
+
+Scan icon: 0164.png ...
+Scan icon: 0165.png ...
+Scan icon: 0166.png ...
+Scan icon: 0167.png ...
+Scan icon: 0168.png ...
+Scan icon: 0169.png ...
+Scan icon: 0170.png ...
+The icon 171 does not exist!
+
+The icon 172 does not exist!
+
+The icon 173 does not exist!
+
+The icon 174 does not exist!
+
+The icon 175 does not exist!
+
+The icon 176 does not exist!
+
+The icon 177 does not exist!
+
+The icon 178 does not exist!
+
+The icon 179 does not exist!
+
+Scan icon: 0180.png ...
+Scan icon: 0181.png ...
+Scan icon: 0182.png ...
+Scan icon: 0183.png ...
+Scan icon: 0184.png ...
+Scan icon: 0185.png ...
+Scan icon: 0186.png ...
+Scan icon: 0187.png ...
+Scan icon: 0188.png ...
+Scan icon: 0189.png ...
+Scan icon: 0190.png ...
+Scan icon: 0191.png ...
+Scan icon: 0192.png ...
+Scan icon: 0193.png ...
+Scan icon: 0194.png ...
+Scan icon: 0195.png ...
+Scan icon: 0196.png ...
+Scan icon: 0197.png ...
+Scan icon: 0198.png ...
+Scan icon: 0199.png ...
+Scan icon: 0200.png ...
+Scan icon: 0201.png ...
+Scan icon: 0202.png ...
+Scan icon: 0205.png ...
+Scan icon: 0206.png ...
+Scan icon: 0207.png ...
+Scan icon: 0208.png ...
+The icon 209 does not exist!
+
+Scan icon: 0210.png ...
+Scan icon: 0211.png ...
+Scan icon: 0212.png ...
+Scan icon: 0213.png ...
+Scan icon: 0214.png ...
+Scan icon: 0215.png ...
+The icon 216 does not exist!
+
+The icon 217 does not exist!
+
+The icon 218 does not exist!
+
+The icon 219 does not exist!
+
+The icon 222 does not exist!
+
+The icon 223 does not exist!
+
+The icon 224 does not exist!
+
+The icon 225 does not exist!
+
+The icon 226 does not exist!
+
+The icon 227 does not exist!
+
+The icon 228 does not exist!
+
+The icon 229 does not exist!
+
+The icon 230 does not exist!
+
+The icon 231 does not exist!
+
+The icon 232 does not exist!
+
+Scan icon: 0233.png ...
+The icon 234 does not exist!
+
+Scan icon: 0235.png ...
+The icon 236 does not exist!
+
+Scan icon: 0237.png ...
+The icon 238 does not exist!
+
+Scan icon: 0239.png ...
+Scan icon: 0240.png ...
+Scan icon: 0241.png ...
+Scan icon: 0242.png ...
+Scan icon: 0243.png ...
+Scan icon: 0244.png ...
+Scan icon: 0245.png ...
+Scan icon: 0246.png ...
+Scan icon: 0247.png ...
+Scan icon: 0248.bmp ...
+Scan icon: 0249.png ...
+Scan icon: 0250.png ...
+The icon 251 does not exist!
+
+The icon 252 does not exist!
+
+The icon 253 does not exist!
+
+The icon 254 does not exist!
+
+The icon 255 does not exist!
+
+The icon 256 does not exist!
+
+The icon 257 does not exist!
+
+The icon 258 does not exist!
+
+The icon 259 does not exist!
+
+The icon 260 does not exist!
+
+The icon 261 does not exist!
+
+The icon 262 does not exist!
+
+The icon 263 does not exist!
+
+The icon 264 does not exist!
+
+The icon 265 does not exist!
+
+The icon 266 does not exist!
+
+The icon 267 does not exist!
+
+The icon 268 does not exist!
+
+The icon 269 does not exist!
+
+The icon 270 does not exist!
+
+The icon 271 does not exist!
+
+The icon 272 does not exist!
+
+The icon 273 does not exist!
+
+The icon 274 does not exist!
+
+Scan icon: 0275.png ...
+Scan icon: 0276.png ...
+Scan icon: 0277.png ...
+Scan icon: 0278.png ...
+The icon 279 does not exist!
+
+Scan icon: 0280.png ...
+Scan icon: 0281.png ...
+Scan icon: 0282.png ...
+Scan icon: 0284.png ...
+Scan icon: 0285.png ...
+Scan icon: 0286.png ...
+Scan icon: 0288.png ...
+Scan icon: 0289.png ...
+Scan icon: 0290.png ...
+Scan icon: 0291-.png ...
+The icon 292 does not exist!
+
+The icon 293 does not exist!
+
+The icon 294 does not exist!
+
+The icon 295 does not exist!
+
+The icon 296 does not exist!
+
+The icon 297 does not exist!
+
+The icon 298 does not exist!
+
+The icon 299 does not exist!
+
+Scan icon: 0300.png ...
+Scan icon: 0301.png ...
+Scan icon: 0302.png ...
+Scan icon: 0303.png ...
+Scan icon: 0304.png ...
+Scan icon: 0305.png ...
+Scan icon: 0306.png ...
+Scan icon: 0307.png ...
+Scan icon: 0308.png ...
+Scan icon: 0309.png ...
+Scan icon: 0321.png ...
+Scan icon: 0322.png ...
+The icon 323 does not exist!
+
+The icon 324 does not exist!
+
+The icon 325 does not exist!
+
+The icon 326 does not exist!
+
+The icon 327 does not exist!
+
+The icon 328 does not exist!
+
+The icon 329 does not exist!
+
+Scan icon: 0330.png ...
+Scan icon: 0331.png ...
+Scan icon: 0332.png ...
+Scan icon: 0333.png ...
+Scan icon: 0334.png ...
+Scan icon: 0335.png ...
+Scan icon: 0336.png ...
+Scan icon: 0337.png ...
+Scan icon: 0338.png ...
+Scan icon: 0339.png ...
+Scan icon: 0340.png ...
+Scan icon: 0341.png ...
+Scan icon: 0342.png ...
+Scan icon: 0343.png ...
+The icon 344 does not exist!
+
+The icon 345 does not exist!
+
+The icon 346 does not exist!
+
+The icon 347 does not exist!
+
+The icon 348 does not exist!
+
+The icon 349 does not exist!
+
+Scan icon: 0350.png ...
+Scan icon: 0351.png ...
+Scan icon: 0352.png ...
+Scan icon: 0353.png ...
+Scan icon: 0354.png ...
+Scan icon: 0355.png ...
+Scan icon: 0356.png ...
+Scan icon: 0357.png ...
+Scan icon: 0358.png ...
+Scan icon: 0359.png ...
+Scan icon: 0360.png ...
+Scan icon: 0361.png ...
+Scan icon: 0362.png ...
+Scan icon: 0363.png ...
+Scan icon: 0364.png ...
+Scan icon: 0365.png ...
+The icon 367 does not exist!
+
+The icon 368 does not exist!
+
+The icon 369 does not exist!
+
+Scan icon: 0370.png ...
+Scan icon: 0371.png ...
+Scan icon: 0372.png ...
+Scan icon: 0373.png ...
+Scan icon: 0374.png ...
+Scan icon: 0375.png ...
+Scan icon: 0376.png ...
+Scan icon: 0377.png ...
+The icon 378 does not exist!
+
+The icon 379 does not exist!
+
+Scan icon: 0380.png ...
+The icon 381 does not exist!
+
+The icon 382 does not exist!
+
+The icon 383 does not exist!
+
+The icon 384 does not exist!
+
+Scan icon: 0385.png ...
+Scan icon: 0386.png ...
+Scan icon: 0387.png ...
+Scan icon: 0388.png ...
+Scan icon: 0389.png ...
+Scan icon: 0390.png ...
+The icon 391 does not exist!
+
+The icon 392 does not exist!
+
+The icon 393 does not exist!
+
+The icon 394 does not exist!
+
+The icon 395 does not exist!
+
+The icon 396 does not exist!
+
+The icon 397 does not exist!
+
+The icon 398 does not exist!
+
+The icon 399 does not exist!
+
+The icon 400 does not exist!
+
+The icon 401 does not exist!
+
+The icon 402 does not exist!
+
+The icon 403 does not exist!
+
+The icon 404 does not exist!
+
+The icon 405 does not exist!
+
+The icon 406 does not exist!
+
+The icon 407 does not exist!
+
+The icon 408 does not exist!
+
+The icon 409 does not exist!
+
+The icon 410 does not exist!
+
+The icon 411 does not exist!
+
+The icon 412 does not exist!
+
+The icon 413 does not exist!
+
+The icon 414 does not exist!
+
+The icon 415 does not exist!
+
+The icon 416 does not exist!
+
+The icon 417 does not exist!
+
+The icon 418 does not exist!
+
+The icon 419 does not exist!
+
+The icon 420 does not exist!
+
+The icon 421 does not exist!
+
+The icon 422 does not exist!
+
+The icon 423 does not exist!
+
+The icon 424 does not exist!
+
+The icon 425 does not exist!
+
+The icon 426 does not exist!
+
+The icon 427 does not exist!
+
+The icon 428 does not exist!
+
+The icon 429 does not exist!
+
+The icon 430 does not exist!
+
+The icon 431 does not exist!
+
+The icon 432 does not exist!
+
+The icon 433 does not exist!
+
+The icon 434 does not exist!
+
+The icon 435 does not exist!
+
+The icon 436 does not exist!
+
+The icon 437 does not exist!
+
+The icon 438 does not exist!
+
+The icon 439 does not exist!
+
+The icon 440 does not exist!
+
+The icon 441 does not exist!
+
+The icon 442 does not exist!
+
+The icon 443 does not exist!
+
+The icon 444 does not exist!
+
+The icon 445 does not exist!
+
+The icon 446 does not exist!
+
+The icon 447 does not exist!
+
+The icon 448 does not exist!
+
+The icon 449 does not exist!
+
+The icon 450 does not exist!
+
+The icon 451 does not exist!
+
+The icon 452 does not exist!
+
+The icon 453 does not exist!
+
+The icon 454 does not exist!
+
+The icon 455 does not exist!
+
+The icon 456 does not exist!
+
+The icon 457 does not exist!
+
+The icon 458 does not exist!
+
+The icon 459 does not exist!
+
+The icon 460 does not exist!
+
+The icon 461 does not exist!
+
+The icon 462 does not exist!
+
+The icon 463 does not exist!
+
+The icon 464 does not exist!
+
+The icon 465 does not exist!
+
+The icon 466 does not exist!
+
+The icon 467 does not exist!
+
+The icon 468 does not exist!
+
+The icon 469 does not exist!
+
+The icon 470 does not exist!
+
+The icon 471 does not exist!
+
+The icon 472 does not exist!
+
+The icon 473 does not exist!
+
+The icon 474 does not exist!
+
+The icon 475 does not exist!
+
+The icon 476 does not exist!
+
+The icon 477 does not exist!
+
+The icon 478 does not exist!
+
+The icon 479 does not exist!
+
+The icon 480 does not exist!
+
+The icon 481 does not exist!
+
+The icon 482 does not exist!
+
+The icon 483 does not exist!
+
+The icon 484 does not exist!
+
+The icon 485 does not exist!
+
+The icon 486 does not exist!
+
+The icon 487 does not exist!
+
+The icon 488 does not exist!
+
+The icon 489 does not exist!
+
+The icon 490 does not exist!
+
+The icon 491 does not exist!
+
+The icon 492 does not exist!
+
+The icon 493 does not exist!
+
+The icon 494 does not exist!
+
+The icon 495 does not exist!
+
+The icon 496 does not exist!
+
+The icon 497 does not exist!
+
+The icon 498 does not exist!
+
+The icon 499 does not exist!
+
+The icon 500 does not exist!
+
+The icon 501 does not exist!
+
+The icon 502 does not exist!
+
+The icon 503 does not exist!
+
+The icon 504 does not exist!
+
+The icon 505 does not exist!
+
+The icon 506 does not exist!
+
+The icon 507 does not exist!
+
+The icon 508 does not exist!
+
+The icon 509 does not exist!
+
+The icon 510 does not exist!
+
+The icon 511 does not exist!
+
+The icon 512 does not exist!
+
+The icon 513 does not exist!
+
+The icon 514 does not exist!
+
+The icon 515 does not exist!
+
+The icon 516 does not exist!
+
+The icon 517 does not exist!
+
+The icon 518 does not exist!
+
+The icon 519 does not exist!
+
+The icon 520 does not exist!
+
+The icon 521 does not exist!
+
+The icon 522 does not exist!
+
+The icon 523 does not exist!
+
+The icon 524 does not exist!
+
+The icon 525 does not exist!
+
+The icon 526 does not exist!
+
+The icon 527 does not exist!
+
+The icon 528 does not exist!
+
+The icon 529 does not exist!
+
+The icon 530 does not exist!
+
+Scan icon: 0581.png ...
+Scan icon: 0582.png ...
+Scan icon: 0583.png ...
+Scan icon: 0584.png ...
+Scan icon: 0585.png ...
+Scan icon: 0586.png ...
+Scan icon: 0587.png ...
+Scan icon: 0588.png ...
+Scan icon: 0589.png ...
+Scan icon: 0590.png ...
+Scan icon: 0591.png ...
+Scan icon: 0592.png ...
+Scan icon: 0593.png ...
+Scan icon: 0594.png ...
+Scan icon: 0595.png ...
+Scan icon: 0596.png ...
+Scan icon: 0597.png ...
+Scan icon: 0598.png ...
+Scan icon: 0599.png ...
+Scan icon: 0600.png ...
+Scan icon: 0601.png ...
+Scan icon: 0602.png ...
+Scan icon: 0603.png ...
+Scan icon: 0604.png ...
+Scan icon: 0605.png ...
+Scan icon: 0606.png ...
+Scan icon: 0607.png ...
+Scan icon: 0608.png ...
+Scan icon: 0609.png ...
+Scan icon: 0610.png ...
+Scan icon: 0611.png ...
+Scan icon: 0612.png ...
+Scan icon: 0613.png ...
+Scan icon: 0614.png ...
+Scan icon: 0615.png ...
+Scan icon: 0616.png ...
+Scan icon: 0617.png ...
+Scan icon: 0618.png ...
+Scan icon: 0619.png ...
+Scan icon: 0620.png ...
+Scan icon: 0621.png ...
+Scan icon: 0622.png ...
+Scan icon: 0623.png ...
+Scan icon: 0624.png ...
+Scan icon: 0625.png ...
+Scan icon: 0626.png ...
+Scan icon: 0627.png ...
+Scan icon: 0628.png ...
+Scan icon: 0629.png ...
+Scan icon: 0630.png ...
+Scan icon: 0631.png ...
+Scan icon: 0632.png ...
+Scan icon: 0633.png ...
+Scan icon: 0634.png ...
+Scan icon: 0635.png ...
+Scan icon: 0636.png ...
+Scan icon: 0637.png ...
+Scan icon: 0638.png ...
+Scan icon: 0639.png ...
+Scan icon: 0640.png ...
+The icon 641 does not exist!
+
+The icon 642 does not exist!
+
+The icon 643 does not exist!
+
+The icon 644 does not exist!
+
+The icon 645 does not exist!
+
+The icon 646 does not exist!
+
+The icon 647 does not exist!
+
+The icon 648 does not exist!
+
+The icon 649 does not exist!
+
+The icon 650 does not exist!
+
+The icon 651 does not exist!
+
+The icon 652 does not exist!
+
+The icon 653 does not exist!
+
+The icon 654 does not exist!
+
+The icon 655 does not exist!
+
+The icon 656 does not exist!
+
+The icon 657 does not exist!
+
+The icon 658 does not exist!
+
+The icon 659 does not exist!
+
+Scan icon: 0660.png ...
+Scan icon: 0661.png ...
+Scan icon: 0662.png ...
+Scan icon: 0663.png ...
+Scan icon: 0664.png ...
+Scan icon: 0665.png ...
+Scan icon: 0666.png ...
+Scan icon: 0667.png ...
+Scan icon: 0668.png ...
+Scan icon: 0669.png ...
+Scan icon: 0672.png ...
+Scan icon: 0673.png ...
+Scan icon: 0676_20_34_0380.png ...
+Scan icon: 0677_26_26_0380.png ...
+Scan icon: 0678_34_19_0380.png ...
+Scan icon: 0679_42_14_0380.png ...
+Scan icon: 0680_51_9_0380.png ...
+Scan icon: 0681_60_5_0380.png ...
+Scan icon: 0682_70_3_0380.png ...
+Scan icon: 0683_81_1_0380.png ...
+Scan icon: 0684_92_0_0380.png ...
+Scan icon: 0685_103_1_0380.png ...
+Scan icon: 0686_115_2_0380.png ...
+Scan icon: 0687_113_1_0380.png ...
+Scan icon: 0688_111_0_0380.png ...
+Scan icon: 0689_108_1_0380.png ...
+Scan icon: 0690_106_3_0380.png ...
+Scan icon: 0691_103_6_0380.png ...
+Scan icon: 0692_101_9_0380.png ...
+Scan icon: 0693_99_14_0380.png ...
+Scan icon: 0694_98_20_0380.png ...
+Scan icon: 0695_96_26_0380.png ...
+Scan icon: 0696_94_34_0380.png ...
+Scan icon: 0697_93_42_0380.png ...
+Scan icon: 0698_92_51_0380.png ...
+Scan icon: 0699_90_60_0380.png ...
+Scan icon: 0700_90_70_0380.png ...
+Scan icon: 0701_89_81_0380.png ...
+Scan icon: 0702_88_92_0380.png ...
+Scan icon: 0703_89_103_0380.png ...
+Scan icon: 0704_109_115_0380.png ...
+Scan icon: 0705_89_113_0380.png ...
+Scan icon: 0706_88_111_0380.png ...
+Scan icon: 0707_89_108_0380.png ...
+Scan icon: 0708_90_106_0380.png ...
+Scan icon: 0709_91_103_0380.png ...
+Scan icon: 0710_92_101_0380.png ...
+Scan icon: 0711_93_99_0380.png ...
+Scan icon: 0712_95_98_0380.png ...
+Scan icon: 0713_96_96_0380.png ...
+Scan icon: 0714_98_94_0380.png ...
+Scan icon: 0715_100_93_0380.png ...
+Scan icon: 0716_102_92_0380.png ...
+Scan icon: 0717_103_90_0380.png ...
+Scan icon: 0718_106_90_0380.png ...
+Scan icon: 0719_108_89_0380.png ...
+Scan icon: 0720_111_88_0380.png ...
+Scan icon: 0721_113_89_0380.png ...
+Scan icon: 0722_115_109_0380.png ...
+Scan icon: 0723_103_89_0380.png ...
+Scan icon: 0724_92_88_0380.png ...
+Scan icon: 0725_81_89_0380.png ...
+Scan icon: 0726_70_90_0380.png ...
+Scan icon: 0727_60_91_0380.png ...
+Scan icon: 0728_50_92_0380.png ...
+Scan icon: 0729_41_93_0380.png ...
+Scan icon: 0730_34_95_0380.png ...
+Scan icon: 0731_26_96_0380.png ...
+Scan icon: 0732_19_98_0380.png ...
+Scan icon: 0733_18_98_0380.png ...
+Make icon_all.bin
+
+Make UartTFT-II_Flash.bin

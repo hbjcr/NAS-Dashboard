@@ -1,0 +1,32 @@
+Send Data to 0901,unselect,10 0901 00 20
+Switch Page,unselect,10 7000 00 0d
+Brightness Adjustment,unselect,10 7001 00 2D
+Change Time,unselect,10 7002 00 0a 00 0a 00 0a 00 0a 00 0a 00 0a
+Buffer Curve-1,unselect,10 C001 00 C8 00 64 00 C8 00 64 00 C8 00 64
+Buffer Curve-2,unselect,10 C002 00 14 00 32 00 0A 00 64 00 00
+Buffer Curve-1 and 2,unselect,10 E003 
+Delay 1000ms between two commands,unselect,++  1000
+Switch Audio,unselect,10 700A 80 01
+Stop Audio,unselect,10 700A 00 00
+Volume Adjustment,unselect,10 700B 00 01
+Resistive Touch Screen Calibration,unselect,10 700C 00 5A
+Key Code Trigger,unselect,10 700D 00 00
+Automatic Backlight Control,unselect,10 700E 00 00
+Sleep Backlight Brightness Control,unselect,10 700F 00 0a
+Automatic Backlight Sleep Time Control,unselect,10 7010 00 0A
+HMI Display Upgrade,unselect,10 7011 AA 55
+Multi Language,unselect,10 703F 00 01
+Label_0,unselect,10 0025 31 38 39 30 35 36 38 39 38 39 34 31 32 33 ox 00 00
+Label_1,unselect,10 0039 31 38 39 30 35 36 38 39 38 39 34 31 32 33 ox 00 00
+Label_2,unselect,10 0043 45 61 73 74 52 69 73 69 6e 67 20 54 65 63 68 6e 6f 6c 6f 67 79 0x 00 00
+Label_3,unselect,10 031A C9 EE DB DA D0 F1 C8 D5 B6 AB B7 BD BF C6 BC BC 0x 00 00
+number_0,unselect,10 03CA 00 00 01 08
+number_1,unselect,10 03CC 00 00 11 ab
+number_2,unselect,10 03C6 00 00 da c0
+text scroll-1,unselect,10 0057 C9 EE DB DA D0 F1 C8 D5 B6 AB B7 BD BF C6 BC BC 0x 00 00
+text scroll-2,unselect,10 0088 45 61 73 74 52 69 73 69 6e 67 20 54 65 63 68 6e 6f 6c 6f 67 79 0x 00 00
+QR Code,unselect,10 03EA 7777772e627579646973706c61792e636f6d
+
+Curve-1,unselect,10 C001 
+Curve-2,unselect,10 C002 
+Curve-3,unselect,10 C003 

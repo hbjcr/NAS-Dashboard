@@ -1,0 +1,6 @@
+﻿Page:,0x0000,,0x0000,,0x0000,,0x0000,0030.png;RGBColor(0,0,0);Popup forTime Set;Disable;0;0;Disable;
+slmenu_2:0x7006,147,66,100,150,50,50,Vertical-Loop,0020.png,0019.png,0,59,15,1,slmenu_0,Disable;
+slmenu_1:0x7007,251,66,100,150,50,50,Vertical-Loop,0020.png,0019.png,0,59,23,1,slmenu_0,Disable;
+slmenu_0:0x7005,41,65,100,150,50,50,Vertical-Loop,0018.png,0017.png,0,23,10,1,slmenu_0,Disable;
+button_0:312,0,63,59,0x0020,,,Page0026,button_0,Disable,Disable,0x0000,
+batVar_0:103,233,165,44,,,Page0026,0x7008,0x0000,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,0xFFFF,batVar_0,Disable,Disable,0x0000;

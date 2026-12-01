@@ -1,0 +1,5 @@
+﻿Page:,0x0000,,0x0000,,0x0000,,0x0000,;0041_RGBColor(0,0,0);Brightness;Disable;0;0;Disable;
+button_0:1,103,50,153,0x0020,,,Page0003,button_2,Disable,Disable,0x0000,
+slider_0:0x7001,167,181,533,72,5,5,523,46,2,63,30,16,24,0389.png,0390.png,,L_to_R,slider_0,Disable;
+varAdj_0:361,13,93,100,0x7001,1,2,63,uchar,-,Stop,Repeat,0385.png,0386.png,varAdj_0,Disable,Disable,0x0000;
+varAdj_1:465,13,93,100,0x7001,1,2,63,uchar,+,Stop,Repeat,0387.png,0388.png,varAdj_0,Disable,Disable,0x0000;

@@ -1,0 +1,16 @@
+﻿Page:,0x0000,,0x0000,,0x0000,,0x0000,0015.bmp;RGBColor(0,0,0);Password Keyboard-1;Disable;0;0;Disable;
+kbkey_15:316,25,65,59,0x00F0,Page0016,kbkey_15,Disable;
+kbkey_14:315,92,67,89,0x00F2,Page0016,kbkey_14,Disable;
+kbkey_13:315,190,67,91,0x00F1,Page0016,kbkey_13,Disable;
+kbkey_12:242,223,65,56,0x0030,Page0016,kbkey_12,Disable;
+kbkey_11:166,223,67,53,0x0039,Page0016,kbkey_11,Disable;
+kbkey_10:89,221,68,57,0x0038,Page0016,kbkey_10,Disable;
+kbkey_9:16,218,67,60,0x0037,Page0016,kbkey_9,Disable;
+kbkey_7:91,157,64,57,0x0035,Page0016,kbkey_7,Disable;
+kbkey_6:243,158,65,56,0x002E,Page0016,kbkey_6,Disable;
+kbkey_5:165,157,67,56,0x0036,Page0016,kbkey_5,Disable;
+kbkey_4:16,156,66,58,0x0034,Page0016,kbkey_4,Disable;
+kbkey_3:242,92,64,56,0x002D,Page0016,kbkey_3,Disable;
+kbkey_2:167,93,66,54,0x0033,Page0016,kbkey_2,Disable;
+kbkey_1:91,93,66,55,0x0032,Page0016,kbkey_1,Disable;
+kbkey_0:18,92,65,57,0x0031,Page0016,kbkey_0,Disable;

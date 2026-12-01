@@ -1,0 +1,5 @@
+﻿Page:,0x0000,,0x0000,,0x0000,,0x0000,0013.jpg;RGBColor(0,0,0);Slider;Disable;0;0;Disable;
+button_0:0,89,65,150,0x0020,,,Page0001,button_2,Disable,Disable,0x0000,
+slider_0:0x226D,267,31,270,246,17,1,253,241,0,100,50,12,0,0102.png,0103.png,,U_to_D,slider_0,Disable;
+slider_1:0x226E,785,7,53,276,0,17,53,259,0,100,50,26,21,0100.png,0101.png,,D_to_U,slider_1,Disable;
+pngNumber_0:0xFFFF,0x226E,2,598,130,101,52,3,0,short,Left,0150.png,0159.png,100,pngNumber_0,Disable;

@@ -1,0 +1,3 @@
+﻿icon_0:0xFFFF,2,0x2269,2,228,16,282,282,0003.jpg,0008.jpg,,,0,5,icon_0,Disable;
+slmenu_0:0x2269,742,30,180,290,116,116,Vertical-Loop,0009.png,0010.png,0,5,3,1,slmenu_0,Disable;
+button_0:0,98,65,150,0x0020,,,Page0001,button_2,Disable,Disable,0x0000,
