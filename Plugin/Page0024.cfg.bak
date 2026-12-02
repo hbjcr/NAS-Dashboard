@@ -1,5 +1,0 @@
-﻿Page:70,0x0000,20_Font-Arial36_Bold_60x60_1bit.bin,0x0000,Middle,0x0000,0,0x0000,0023.jpg;RGBColor(0,0,0);Text Number;Disable;2;0;Disable;
-button_0:0,101,65,150,0x0020,,,Page0002,button_2,Disable,Disable,0x0000,
-number_2:0x03CC,4,502,133,271,60,100,21,0,2,10,2,int,0,0x5FD8A3,,2.65,0xFFFF,number_0,Disable;
-number_1:0x03CA,4,590,54,208,45,45,8,0,1,10,2,int,2,0x4DCCFF,KG,154.86,0xFFFF,number_0,Disable;
-number_0:0x03C6,4,499,241,271,60,100,21,0,2,10,2,int,0,0xF66E1B,,410.37,0xFFFF,number_0,Disable;

@@ -1,8 +1,0 @@
-﻿Page:,0x0000,,0x0000,,0x0000,,0x0000,0014.jpg;RGBColor(0,0,0);String Lable+Keyboard;Disable;0;0;Disable;
-label_2:0x006D,20,161,224,636,65,45,45,8,0,1,1,0x0D448C,0xF9F9F9,*Hex:456E676C69736820496E707574,0xFFFF,label_2,Disable,0;
-label_1:0x0049,10,163,124,605,64,45,45,8,0,1,0,0xD3D3D3,0x000000,*Hex:4E756D62657220496E707574,0xFFFF,label_0,Disable,0;
-label_0:0x0035,10,166,18,605,64,45,45,8,0,1,0,0xD3D3D3,0x000000,*Hex:50617373776F7264,0xFFFF,label_0,Enable,0;
-button_0:2,106,65,150,0x0020,,,Page0001,button_2,Disable,Disable,0x0000,
-enkeyB_2:0x006D,10,159,223,644,64,08_Font-YaheiLight_45x45_2bit.bin,45,45,Black,0x000000,26,8,Page0019,168,4,New,Normal,enkeyB_0,Disable,,Disable,0x0000;
-enkeyB_1:0x0049,5,169,127,635,60,08_Font-YaheiLight_45x45_2bit.bin,45,45,Black,0xFFFFFF,30,37,Page0017,269,11,New,Normal,enkeyB_0,Disable,,Disable,0x0000;
-enkeyB_0:0x0035,5,167,14,629,69,08_Font-YaheiLight_45x45_2bit.bin,45,45,Black,0xFFFFFF,24,38,Page0015,293,10,New,Star,enkeyB_0,Disable,,Disable,0x0000;

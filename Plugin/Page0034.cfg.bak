@@ -1,8 +1,0 @@
-﻿Page:,0x0000,,0x0000,,0x0000,,0x0000,;0034_RGBColor(0,0,0);Progress Bar;Disable;0;0;Disable;
-progress_0:0xFFFF,0x0455,315,58,26,244,0,0,D_to_U,0248.bmp,1,10,5,,progress_0;
-varAdj_3:828,118,93,93,0x0458,5,0,360,short,-,Stop,Repeat,0242.png,0243.png,varAdj_2,Disable,Disable,0x0000;
-varAdj_2:479,118,93,93,0x0458,5,0,360,short,+,Stop,Repeat,0240.png,0241.png,varAdj_2,Disable,Disable,0x0000;
-varAdj_1:157,156,67,67,0x0455,1,1,10,uchar,-,Stop,Once,0246.png,0247.png,varAdj_0,Disable,Disable,0x0000;
-varAdj_0:157,47,67,67,0x0455,1,1,10,uchar,+,Stop,Once,0244.png,0245.png,varAdj_0,Disable,Disable,0x0000;
-rProgress_0:0xFFFF,0x0458,581,52,232,232,0250.png,0249.png,0,360,150,0,360,57,91,3,0,Left,0,0x000000,0150.png,0159.png,IconNum,rProgress_0;
-button_0:0,84,50,153,0x0020,,,Page0003,button_2,Disable,Disable,0x0000,
