@@ -1,8 +1,10 @@
 # Main screen — variable address map
 
-Two pages built from the design canvas (960 × 320): **Page0000 = dark theme** (start page) and **Page0001 = light theme**.
-They have the same widgets at the same variable addresses, so values sent by the NAS show on whichever page is visible.
-The Light/Dark button in the status bar (`button_0`) jumps to the other page.
+Built from the design canvas (960 × 320): **Page0000 = dark theme** (start page), **Page0001 = light theme**, and
+**Page0002 = the dark page again** (same file contents and background as Page0000). All three have the same widgets at the
+same variable addresses, so values sent by the NAS show on whichever page is visible.
+The Light/Dark button in the status bar (`button_0`): Page0000 → Page0001, Page0001 → Page0002, Page0002 → Page0001.
+The display would not jump back to the start page (Page0000), so the light page returns to the copy instead.
 Everything static (captions, units, gridlines, dividing lines, bar tracks, decimal points) is baked into `Picture/0000.jpg` / `Picture/0001.jpg`.
 
 ## How the NAS script writes a value
