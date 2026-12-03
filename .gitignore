@@ -10,3 +10,7 @@ SerialPortCommands.csv
 *.bak
 *.bak1
 *.tmp
+
+# Feeder: local settings and Python cache
+feeder/config.json
+__pycache__/
