@@ -24,7 +24,7 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
 | `sys_version` | String label (`label_0`) | `0x2000` |  | 10, 4, 112 × 17 | ASCII text, up to 16 characters |
-| `sys_uptime` | String label (`label_1`) | `0x2010` |  | 100, 4, 98 × 17 | ASCII text, up to 14 characters |
+| `sys_uptime` | String label (`label_1`) | `0x2010` |  | 130, 4, 98 × 17 | ASCII text, up to 14 characters |
 | `rtc_date` | String label (`label_2`) | `0x2020` |  | 723, 4, 84 × 17 | ASCII text, up to 12 characters |
 | `rtc_time` | String label (`label_3`) | `0x2030` |  | 821, 4, 62 × 17 | ASCII text, up to 8 characters |
 
@@ -91,25 +91,25 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | `net_down` | Image number (`pngNumber_11`) | `0x100B` |  | 22, 200, 60 × 22 |  |
 | `net_up` | Image number (`pngNumber_12`) | `0x100C` |  | 97, 200, 60 × 22 |  |
 | `port1_dot` | Icon (`icon_8`) | `0x1208` |  | 166, 198, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `port1_name` | String label (`label_4`) | `0x2040` |  | 174, 194, 40 × 15 | ASCII text, up to 6 characters |
+| `port1_name` | String label (`label_4`) | `0x2040` |  | 174, 194, 27 × 15 | ASCII text, up to 6 characters |
 | `port1_speed` | String label (`label_5`) | `0x2050` |  | 202, 194, 21 × 13 | ASCII text, up to 4 characters |
 | `port1_down` | Image number (`pngNumber_13`) | `0x100D` |  | 242, 195, 28 × 12 |  |
 | `port1_up` | Image number (`pngNumber_14`) | `0x100E` |  | 282, 195, 28 × 12 |  |
 | `port1_share` | Progress bar (`progress_12`) | `0x110C` |  | 166, 208, 144 × 3 | 0–100 |
 | `port2_dot` | Icon (`icon_9`) | `0x1209` |  | 166, 217, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `port2_name` | String label (`label_6`) | `0x2060` |  | 174, 212, 40 × 15 | ASCII text, up to 6 characters |
+| `port2_name` | String label (`label_6`) | `0x2060` |  | 174, 212, 27 × 15 | ASCII text, up to 6 characters |
 | `port2_speed` | String label (`label_7`) | `0x2070` |  | 202, 213, 23 × 13 | ASCII text, up to 4 characters |
 | `port2_down` | Image number (`pngNumber_15`) | `0x100F` |  | 242, 213, 28 × 12 |  |
 | `port2_up` | Image number (`pngNumber_16`) | `0x1010` |  | 282, 213, 28 × 12 |  |
 | `port2_share` | Progress bar (`progress_13`) | `0x110D` |  | 166, 227, 144 × 3 | 0–100 |
 | `port3_dot` | Icon (`icon_10`) | `0x120A` |  | 166, 236, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `port3_name` | String label (`label_8`) | `0x2080` |  | 174, 230, 40 × 15 | ASCII text, up to 6 characters |
+| `port3_name` | String label (`label_8`) | `0x2080` |  | 174, 230, 27 × 15 | ASCII text, up to 6 characters |
 | `port3_speed` | String label (`label_9`) | `0x2090` |  | 202, 232, 23 × 13 | ASCII text, up to 4 characters |
 | `port3_down` | Image number (`pngNumber_17`) | `0x1011` |  | 242, 232, 28 × 12 |  |
 | `port3_up` | Image number (`pngNumber_18`) | `0x1012` |  | 282, 232, 28 × 12 |  |
 | `port3_share` | Progress bar (`progress_14`) | `0x110E` |  | 166, 246, 144 × 3 | 0–100 |
 | `net_ip` | String label (`label_10`) | `0x20A0` |  | 219, 254, 91 × 14 | ASCII text, up to 15 characters |
-| `net_gw` | String label (`label_11`) | `0x20B0` |  | 219, 268, 91 × 14 | ASCII text, up to 15 characters |
+| `net_gw` | String label (`label_11`) | `0x20B0` |  | 219, 268, 91 × 12 | ASCII text, up to 15 characters |
 | `net_dns` | String label (`label_12`) | `0x20C0` |  | 219, 280, 91 × 14 | ASCII text, up to 15 characters |
 | `net_netbird` | String label (`label_13`) | `0x20D0` |  | 219, 294, 91 × 14 | ASCII text, up to 15 characters |
 | `net_hist_download` | Trend graph (`curve_5`) | `0xC006` |  | 10, 226, 142 × 63 | channel 6 — write points to 0xC006 (0–100 scale) |
