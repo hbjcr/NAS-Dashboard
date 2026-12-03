@@ -10,7 +10,7 @@ Everything static (captions, units, gridlines, dividing lines, bar tracks, decim
 Frame: `5A A5` · length · `10` (write) · address (2 bytes) · data · CRC. Length counts the bytes after it (command + address + data + CRC).
 CRC is CRC-16/Modbus over command + address + data, sent low byte first — it matches the samples in the vendor demo (e.g. `5A A5 07 10 7001 003F EE D3` sets brightness).
 
-- **Image number / Progress bar / Icon** — one 16-bit word (big-endian). **Text number** (core %, temperatures, 0x1400+) — 32-bit int, two words: write `0000` then the value. Example: CPU total 18 % → `5A A5 07 10 1002 0012 C0 CE`.
+- **Image number / Progress bar / Icon** — one 16-bit word (big-endian). **Text number** (core %, temperatures, 0x1400+) — one 16-bit word, at its own address (0x1400, 0x1402, …). Example: CPU total 18 % → `5A A5 07 10 1002 0012 C0 CE`.
 - **Decimals** (GHz, GB) are two image numbers: whole part and first decimal (the dot is in the background). 13.1 → `13` and `1`.
 - **String label** — ASCII bytes, end with `00 00`, at most the characters listed.
 - **Trend graph** — append points (0–100) to the channel buffer address `0xC00n`. The display does not keep curve data across page switches (including the theme toggle): resend the history after a page change.
@@ -36,10 +36,10 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | `cpu_clock_dec` | Image number (`pngNumber_1`) | `0x1001` |  | 117, 31, 7 × 13 | first decimal (0–9) |
 | `cpu_total` | Image number (`pngNumber_2`) | `0x1002` |  | 8, 47, 57 × 28 |  |
 | `cpu_bar` | Progress bar (`progress_0`) | `0x1100` |  | 10, 78, 140 × 6 | 0–100 |
-| `core_C0_pct` | Text number (`number_0`) | `0x1400` | `0x1300` | 253, 49, 57 × 17 | 0–999 (32-bit int, 2 words), shown with "%"; colour via parameter address |
-| `core_C1_pct` | Text number (`number_1`) | `0x1402` | `0x1310` | 253, 74, 57 × 17 | 0–999 (32-bit int, 2 words), shown with "%"; colour via parameter address |
-| `core_C2_pct` | Text number (`number_2`) | `0x1404` | `0x1320` | 253, 100, 57 × 17 | 0–999 (32-bit int, 2 words), shown with "%"; colour via parameter address |
-| `core_C3_pct` | Text number (`number_3`) | `0x1406` | `0x1330` | 253, 126, 57 × 17 | 0–999 (32-bit int, 2 words), shown with "%"; colour via parameter address |
+| `core_C0_pct` | Text number (`number_0`) | `0x1400` | `0x1300` | 253, 49, 57 × 17 | 0–999 (16-bit), shown with "%"; colour via parameter address |
+| `core_C1_pct` | Text number (`number_1`) | `0x1402` | `0x1310` | 253, 74, 57 × 17 | 0–999 (16-bit), shown with "%"; colour via parameter address |
+| `core_C2_pct` | Text number (`number_2`) | `0x1404` | `0x1320` | 253, 100, 57 × 17 | 0–999 (16-bit), shown with "%"; colour via parameter address |
+| `core_C3_pct` | Text number (`number_3`) | `0x1406` | `0x1330` | 253, 126, 57 × 17 | 0–999 (16-bit), shown with "%"; colour via parameter address |
 | `cpu_hist` | Trend graph (`curve_0`) | `0xC001` |  | 10, 88, 138 × 54 | channel 1 — write points to 0xC001 (0–100 scale) |
 | `core_C0_spark` | Trend graph (`curve_1`) | `0xC002` |  | 191, 49, 82 × 17 | channel 2 — write points to 0xC002 (0–100 scale) |
 | `core_C1_spark` | Trend graph (`curve_2`) | `0xC003` |  | 191, 74, 82 × 17 | channel 3 — write points to 0xC003 (0–100 scale) |
@@ -120,25 +120,25 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `temp1` | Text number (`number_4`) | `0x1408` | `0x1340` | 434, 195, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp1` | Text number (`number_4`) | `0x1408` | `0x1340` | 434, 195, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp1_bar` | Progress bar (`progress_15`) | `0x110F` |  | 330, 210, 144 × 3 | 0–100 |
-| `temp2` | Text number (`number_5`) | `0x140A` | `0x1350` | 590, 195, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp2` | Text number (`number_5`) | `0x140A` | `0x1350` | 590, 195, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp2_bar` | Progress bar (`progress_16`) | `0x1110` |  | 486, 210, 144 × 3 | 0–100 |
-| `temp3` | Text number (`number_6`) | `0x140C` | `0x1360` | 434, 216, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp3` | Text number (`number_6`) | `0x140C` | `0x1360` | 434, 216, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp3_bar` | Progress bar (`progress_17`) | `0x1111` |  | 330, 232, 144 × 3 | 0–100 |
-| `temp4` | Text number (`number_7`) | `0x140E` | `0x1370` | 590, 216, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp4` | Text number (`number_7`) | `0x140E` | `0x1370` | 590, 216, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp4_bar` | Progress bar (`progress_18`) | `0x1112` |  | 486, 232, 144 × 3 | 0–100 |
-| `temp5` | Text number (`number_8`) | `0x1410` | `0x1380` | 434, 238, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp5` | Text number (`number_8`) | `0x1410` | `0x1380` | 434, 238, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp5_bar` | Progress bar (`progress_19`) | `0x1113` |  | 330, 254, 144 × 3 | 0–100 |
-| `temp6` | Text number (`number_9`) | `0x1412` | `0x1390` | 590, 238, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp6` | Text number (`number_9`) | `0x1412` | `0x1390` | 590, 238, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp6_bar` | Progress bar (`progress_20`) | `0x1114` |  | 486, 254, 144 × 3 | 0–100 |
-| `temp7` | Text number (`number_10`) | `0x1414` | `0x13A0` | 434, 260, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp7` | Text number (`number_10`) | `0x1414` | `0x13A0` | 434, 260, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp7_bar` | Progress bar (`progress_21`) | `0x1115` |  | 330, 275, 144 × 3 | 0–100 |
-| `temp8` | Text number (`number_11`) | `0x1416` | `0x13B0` | 590, 260, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp8` | Text number (`number_11`) | `0x1416` | `0x13B0` | 590, 260, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp8_bar` | Progress bar (`progress_22`) | `0x1116` |  | 486, 275, 144 × 3 | 0–100 |
-| `temp9` | Text number (`number_12`) | `0x1418` | `0x13C0` | 434, 281, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp9` | Text number (`number_12`) | `0x1418` | `0x13C0` | 434, 281, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp9_bar` | Progress bar (`progress_23`) | `0x1117` |  | 330, 296, 144 × 3 | 0–100 |
-| `temp10` | Text number (`number_13`) | `0x141A` | `0x13D0` | 590, 281, 40 × 15 | 0–999 (32-bit int, 2 words), the ° is in the background; colour via parameter address |
+| `temp10` | Text number (`number_13`) | `0x141A` | `0x13D0` | 590, 281, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
 | `temp10_bar` | Progress bar (`progress_24`) | `0x1118` |  | 486, 296, 144 × 3 | 0–100 |
 
 ## Power
