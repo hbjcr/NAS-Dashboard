@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""NAS Dashboard feeder: reads live stats and sends them to the 960x320 UART screen.
+
+Runs on the Unraid server (real data) or anywhere with --demo (simulated data).
+
+  python3 nasdash.py --port /dev/ttyUSB0            # Unraid, real stats
+  python3 nasdash.py --port COM5 --demo             # Windows test with fake data
+  python3 nasdash.py --dry-run --demo --once        # print frames, no screen needed
+
+Only dependency: pyserial (not needed for --dry-run).
+Frame format: 5A A5 | len | 10 | addr(2) | data | CRC-16/Modbus (low byte first).
+"""
+import argparse, collections, fnmatch, glob, json, math, os, random, re, subprocess, sys, time
+from datetime import datetime
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+# ---------------------------------------------------------------- protocol
+def crc16(data):
+    c = 0xFFFF
+    for b in data:
+        c ^= b
+        for _ in range(8):
+            c = (c >> 1) ^ 0xA001 if c & 1 else c >> 1
+    return c
+
+
+def frame(addr, payload):
+    body = bytes([0x10]) + addr.to_bytes(2, 'big') + payload
+    c = crc16(body)
+    return b'\x5A\xA5' + bytes([len(body) + 2]) + body + bytes([c & 0xFF, c >> 8])
+
+
+class Screen:
+    """Sends values by widget id (see addresses.json); skips values that did not change."""
+
+    def __init__(self, port, baud, dry_run, addresses, curve_scale):
+        self.addr = addresses
+        self.dry = dry_run
+        self.cache = {}
+        self.curve_scale = curve_scale
+        self.hist = {k: collections.deque(maxlen=v['w']) for k, v in addresses.items() if v['type'] == 'curve'}
+        self.ser = None
+        if not dry_run:
+            import serial  # pyserial
+            self.ser = serial.Serial(port, baud, timeout=0)
+
+    def _send(self, addr, payload, label=''):
+        f = frame(addr, payload)
+        if self.dry:
+            print(f'{label:>18}  {f.hex(" ").upper()}')
+        else:
+            self.ser.write(f)
+            time.sleep(0.002)  # give the screen a moment between frames
+
+    def word(self, wid, value):
+        """Image number / text number / progress bar / icon: one 16-bit word."""
+        if wid not in self.addr:
+            return
+        v = int(max(0, min(65535, round(value))))
+        if self.cache.get(wid) == v:
+            return
+        self.cache[wid] = v
+        self._send(int(self.addr[wid]['address'], 16), v.to_bytes(2, 'big'), wid)
+
+    def decimal(self, base, value):
+        """Values shown as whole part + one decimal (two image numbers, dot in the background)."""
+        tenths = int(round(max(0, value) * 10))
+        self.word(base + '_int', tenths // 10)
+        self.word(base + '_dec', tenths % 10)
+
+    def text(self, wid, s, max_chars):
+        if wid not in self.addr:
+            return
+        s = s.encode('ascii', 'replace')[:max_chars]
+        if self.cache.get(wid) == s:
+            return
+        self.cache[wid] = s
+        self._send(int(self.addr[wid]['address'], 16), s + b'\x00\x00', wid)
+
+    def curve_point(self, wid, percent):
+        """Append one point (0–100 %) to a trend graph and remember it for resends."""
+        if wid not in self.hist:
+            return
+        v = self._scale(wid, percent)
+        self.hist[wid].append(v)
+        self._send(int(self.addr[wid]['address'], 16), v.to_bytes(2, 'big'), wid)
+
+    def _scale(self, wid, percent):
+        top = self.addr[wid]['h'] - 1 if self.curve_scale == 'height' else float(self.curve_scale)
+        return int(max(0, min(top, round(percent / 100 * top))))
+
+    def resend_curves(self):
+        """The screen clears trend graphs on every page change: send the stored history again."""
+        for wid, pts in self.hist.items():
+            pts = list(pts)
+            for i in range(0, len(pts), 100):  # stay well under the 255-byte frame limit
+                chunk = b''.join(p.to_bytes(2, 'big') for p in pts[i:i + 100])
+                if chunk:
+                    self._send(int(self.addr[wid]['address'], 16), chunk, wid + ' (history)')
+
+    def resend_all(self):
+        cached = dict(self.cache)
+        self.cache.clear()
+        for wid, v in cached.items():
+            if isinstance(v, bytes):
+                self._send(int(self.addr[wid]['address'], 16), v + b'\x00\x00', wid)
+            else:
+                self.word(wid, v)
+        self.resend_curves()
+
+    def set_page(self, page):
+        self._send(0x7000, page.to_bytes(2, 'big'), 'switch page')
+
+    def incoming(self):
+        """True when the screen sent something (e.g. the Light/Dark button was tapped)."""
+        if self.ser is None:
+            return False
+        data = self.ser.read(256)
+        return bool(data)
+
+
+# ---------------------------------------------------------------- helpers
+def read(path, default=''):
+    try:
+        with open(path) as f:
+            return f.read()
+    except OSError:
+        return default
+
+
+def run(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ''
+
+
+def level_icon(v, warn, crit):
+    return 3 if v >= crit else 2 if v >= warn else 1
+
+
+def fmt_uptime(sec):
+    d, rem = divmod(int(sec), 86400)
+    h, rem = divmod(rem, 3600)
+    return f'up {d}d {h}h' if d else f'up {h}h {rem // 60}m'
+
+
+def fmt_speed(mbps):
+    if mbps <= 0:
+        return ''
+    return f'{mbps / 1000:g}G' if mbps >= 1000 else f'{mbps}M'
+
+
+# ---------------------------------------------------------------- real data (Unraid / Linux)
+class Unraid:
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.prev_cpu = None
+        self.prev_net = None
+        self.prev_rapl = None
+        self.cores = self._core_map()
+
+    def _core_map(self):
+        """Group logical CPUs by physical core -> [[cpu ids of C0], [C1], ...]."""
+        cores = collections.defaultdict(list)
+        for p in glob.glob('/sys/devices/system/cpu/cpu[0-9]*/topology/core_id'):
+            cpu = int(re.search(r'cpu(\d+)/', p)[1])
+            cores[int(read(p, '0'))].append(cpu)
+        return [sorted(v) for _, v in sorted(cores.items())]
+
+    def cpu(self):
+        rows = {}
+        for line in read('/proc/stat').splitlines():
+            if line.startswith('cpu'):
+                p = line.split()
+                vals = list(map(int, p[1:]))
+                idle = vals[3] + vals[4]
+                rows[p[0]] = (sum(vals), idle)
+        out = {'total': 0, 'cores': [0] * max(1, len(self.cores))}
+        if self.prev_cpu:
+            def busy(k):
+                t0, i0 = self.prev_cpu.get(k, (0, 0))
+                t1, i1 = rows.get(k, (0, 0))
+                return 100 * (1 - (i1 - i0) / (t1 - t0)) if t1 > t0 else 0
+            out['total'] = busy('cpu')
+            out['cores'] = [sum(busy(f'cpu{c}') for c in grp) / len(grp) for grp in self.cores]
+        self.prev_cpu = rows
+        mhz = [float(m) for m in re.findall(r'cpu MHz\s*:\s*([\d.]+)', read('/proc/cpuinfo'))]
+        out['ghz'] = (sum(mhz) / len(mhz) / 1000) if mhz else 0
+        return out
+
+    def memory(self):
+        m = {k: int(v) * 1024 for k, v in re.findall(r'^(\w+):\s+(\d+)', read('/proc/meminfo'), re.M)}
+        arc = re.search(r'^size\s+\d+\s+(\d+)', read('/proc/spl/kstat/zfs/arcstats'), re.M)
+        arc = int(arc[1]) if arc else 0
+        total = m.get('MemTotal', 1)
+        cached = m.get('Cached', 0) + m.get('Buffers', 0) + m.get('SReclaimable', 0)
+        free = m.get('MemFree', 0)
+        apps = max(0, total - free - cached - arc)
+        return {'total': total, 'apps': apps, 'zfs': arc, 'cached': cached, 'free': free}
+
+    def disks(self):
+        """Unraid's /var/local/emhttp/disks.ini: usage, health colour, temperature per disk."""
+        ini, cur = {}, None
+        for line in read('/var/local/emhttp/disks.ini').splitlines():
+            if line.startswith('['):
+                cur = ini.setdefault(line.strip('[]"'), {})
+            elif '=' in line and cur is not None:
+                k, v = line.split('=', 1)
+                cur[k.strip()] = v.strip().strip('"')
+        by_serial = {d.get('id', ''): d for d in ini.values() if d.get('id')}
+        bays = []
+        for serial in self.cfg.get('bays', []):
+            d = by_serial.get(serial) if serial else None
+            if not d:
+                bays.append(None)
+                continue
+            size, free = int(d.get('fsSize', 0) or 0), int(d.get('fsFree', 0) or 0)
+            used = 100 * (size - free) / size if size else 0
+            colour = d.get('color', '')
+            health = 1 if colour.startswith('green') else 2 if colour.startswith('yellow') else 3 if colour.startswith('red') else 0
+            temp = d.get('temp', '*')
+            bays.append({'used': used, 'health': health, 'temp': int(temp) if temp.isdigit() else None,
+                         'spundown': d.get('spundown', '0') == '1'})
+        return bays
+
+    def network(self, dt):
+        cur = {}
+        for line in read('/proc/net/dev').splitlines()[2:]:
+            name, data = line.split(':', 1)
+            f = data.split()
+            cur[name.strip()] = (int(f[0]), int(f[8]))
+        ports = []
+        for name in self.cfg.get('ports', []):
+            rx0, tx0 = (self.prev_net or {}).get(name, cur.get(name, (0, 0)))
+            rx1, tx1 = cur.get(name, (0, 0))
+            up = read(f'/sys/class/net/{name}/carrier', '0').strip() == '1'
+            speed = read(f'/sys/class/net/{name}/speed', '-1').strip()
+            ports.append({'name': name, 'up': up, 'speed': fmt_speed(int(speed)) if speed.lstrip('-').isdigit() else '',
+                          'down': max(0, (rx1 - rx0) * 8 / 1e6 / dt), 'upl': max(0, (tx1 - tx0) * 8 / 1e6 / dt)})
+        self.prev_net = cur
+        return ports
+
+    def addressing(self):
+        route = run(['ip', '-4', 'route', 'show', 'default'])
+        gw = re.search(r'via (\S+)', route)
+        dev = re.search(r'dev (\S+)', route)
+        ip = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', dev[1]]) if dev else '')
+        dns = re.search(r'^nameserver\s+(\S+)', read('/etc/resolv.conf'), re.M)
+        nb = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', self.cfg.get('netbird_if', 'wt0')]))
+        return {'ip': ip[1] if ip else '-', 'gw': gw[1] if gw else '-', 'dns': dns[1] if dns else '-', 'netbird': nb[1] if nb else '-'}
+
+    def temps(self, bays):
+        try:
+            data = json.loads(run(['sensors', '-j']) or '{}')
+        except ValueError:
+            data = {}
+        out = []
+        for spec in self.cfg.get('temps', []):
+            v = None
+            if spec.get('source') == 'hdd_max':
+                t = [b['temp'] for b in bays if b and b['temp'] is not None]
+                v = max(t) if t else None
+            elif spec.get('chip'):
+                for chip, feats in data.items():
+                    if not fnmatch.fnmatch(chip, spec["chip"]):
+                        continue
+                    feat = feats.get(spec.get('feature', ''), {})
+                    for k, val in feat.items() if isinstance(feat, dict) else []:
+                        if k.endswith('_input'):
+                            v = val
+                            break
+                    if v is not None:
+                        break
+            out.append({'v': v, 'warn': spec.get('warn', 80), 'crit': spec.get('crit', 95)})
+        return out
+
+    def power(self, dt, bays):
+        rapl = read('/sys/class/powercap/intel-rapl:0/energy_uj', '').strip()
+        cpu_w = 0
+        if rapl.isdigit():
+            e = int(rapl)
+            if self.prev_rapl is not None and e >= self.prev_rapl:
+                cpu_w = (e - self.prev_rapl) / 1e6 / dt
+            self.prev_rapl = e
+        ups = {}
+        for line in run(['apcaccess']).splitlines():
+            if ':' in line:
+                k, v = line.split(':', 1)
+                ups[k.strip()] = v.strip()
+        est = self.cfg.get('power_estimates', {})
+        drives = sum(est.get('drive_standby_w', 0.5) if b['spundown'] else est.get('drive_active_w', 4.0) for b in bays if b)
+        parts = {'CPU': cpu_w, 'Drives': drives, 'HBA': est.get('hba_w', 7), 'NVMe': est.get('nvme_w', 6),
+                 'RAM': est.get('ram_w', 5), 'Backplane': est.get('backplane_w', 4), '10GbE': est.get('nic_w', 4),
+                 'Fans': est.get('fans_w', 3)}
+        total = None
+        if ups.get('LOADPCT') and (ups.get('NOMPOWER') or self.cfg.get('ups_nominal_w')):
+            nom = float(re.match(r'[\d.]+', ups.get('NOMPOWER', '') or '0')[0] or 0) or float(self.cfg.get('ups_nominal_w', 0))
+            total = float(re.match(r'[\d.]+', ups['LOADPCT'])[0]) / 100 * nom
+        known = sum(parts.values())
+        board = max(0, total - known) if total is not None else est.get('board_w', 9)
+        if total is None:
+            total = known + board
+        status = ups.get('STATUS', '')
+        return {'total': total, 'parts': [parts['CPU'], parts['Drives'], board, parts['HBA'], parts['NVMe'], parts['RAM'],
+                                          parts['Backplane'], parts['10GbE'], parts['Fans']],
+                'ups': None if not ups else {
+                    'state': 'on line' if 'ONLINE' in status else 'on battery' if 'ONBATT' in status else status.lower()[:11],
+                    'icon': 1 if 'ONLINE' in status else 3 if 'LOWBATT' in status else 2,
+                    'batt': float(re.match(r'[\d.]+', ups.get('BCHARGE', '0'))[0]),
+                    'runtime': float(re.match(r'[\d.]+', ups.get('TIMELEFT', '0'))[0])}}
+
+    def system(self):
+        ver = re.search(r'version="([^"]+)"', read('/etc/unraid-version'))
+        up = float((read('/proc/uptime', '0').split() or ['0'])[0])
+        return {'version': f'Unraid {ver[1]}' if ver else os.uname().sysname, 'uptime': fmt_uptime(up)}
+
+
+# ---------------------------------------------------------------- simulated data (--demo)
+class Demo:
+    def __init__(self, cfg):
+        self.t0 = time.time()
+        self.cfg = cfg
+        self.rw = collections.defaultdict(lambda: random.uniform(20, 40))
+
+    def walk(self, key, lo, hi, step):
+        self.rw[key] = max(lo, min(hi, self.rw[key] + random.uniform(-step, step)))
+        return self.rw[key]
+
+    def cpu(self):
+        spike = 45 * max(0, math.sin((time.time() - self.t0) / 20)) ** 8
+        cores = [min(100, self.walk(f'c{i}', 2, 60, 8) + spike) for i in range(4)]
+        return {'total': sum(cores) / 4, 'cores': cores, 'ghz': 3.5 + sum(cores) / 400 * 0.9}
+
+    def memory(self):
+        total = 32 * 2**30
+        apps = self.walk('apps', 7, 12, 0.2) * 2**30
+        return {'total': total, 'apps': apps, 'zfs': 3.0 * 2**30, 'cached': 1.0 * 2**30, 'free': total - apps - 4 * 2**30}
+
+    def disks(self):
+        used = [58, 64, 45, 52, 71, 88, 33, None]
+        return [None if u is None else {'used': u, 'health': 2 if u > 85 else 1, 'temp': 36 + i % 4, 'spundown': i % 3 == 0}
+                for i, u in enumerate(used)]
+
+    def network(self, dt):
+        d = self.walk('down', 5, 900, 120)
+        return [{'name': 'eth0', 'up': True, 'speed': '10G', 'down': d * 0.9, 'upl': d * 0.12},
+                {'name': 'eth1', 'up': True, 'speed': '2.5G', 'down': d * 0.1, 'upl': d * 0.02},
+                {'name': 'eth2', 'up': False, 'speed': '2.5G', 'down': 0, 'upl': 0}]
+
+    def addressing(self):
+        return {'ip': '192.168.1.20', 'gw': '192.168.1.1', 'dns': '192.168.1.1', 'netbird': '100.92.14.7'}
+
+    def temps(self, bays):
+        base = [52, 48, 38, 61, 44, 55, 41, 39, 43, 41]
+        lim = [(80, 95), (80, 95), (60, 75), (85, 100), (70, 85), (85, 100), (65, 75), (65, 75), (65, 75), (45, 55)]
+        return [{'v': self.walk(f't{i}', b - 4, b + 6, 1), 'warn': w, 'crit': c} for i, (b, (w, c)) in enumerate(zip(base, lim))]
+
+    def power(self, dt, bays):
+        cpu = 20 + self.rw['c0'] * 0.6
+        parts = [cpu, 34, 9, 7, 6, 5, 4, 4, 3]
+        return {'total': sum(parts), 'parts': parts,
+                'ups': {'state': 'on line', 'icon': 1, 'batt': 100, 'runtime': 42}}
+
+    def system(self):
+        return {'version': 'Unraid 7.2.2', 'uptime': fmt_uptime(12 * 86400 + 4 * 3600 + time.time() - self.t0)}
+
+
+# ---------------------------------------------------------------- update loop
+def update(scr, src, cfg, state, fast_only=False):
+    now = time.time()
+    dt = max(0.5, now - state.get('last', now - cfg['interval_s']))
+    state['last'] = now
+
+    # CPU
+    c = src.cpu()
+    scr.word('cpu_total', c['total'])
+    scr.word('cpu_bar', c['total'])
+    scr.word('cpu_clock', c['ghz'] * 10)
+    scr.curve_point('cpu_hist', c['total'])
+    for i, v in enumerate(c['cores'][:4]):
+        scr.word(f'core_C{i}_pct', v)
+        scr.curve_point(f'core_C{i}_spark', v)
+
+    # Network
+    ports = src.network(dt)
+    down = sum(p['down'] for p in ports)
+    up = sum(p['upl'] for p in ports)
+    scr.word('net_down', min(9999, down))
+    scr.word('net_up', min(9999, up))
+    scale = cfg.get('net_graph_max_mbps', 1000)
+    scr.curve_point('net_hist_download', min(100, down / scale * 100))
+    scr.curve_point('net_hist_upload', min(100, up / scale * 100))
+    tot = down + up
+    for i, p in enumerate(ports[:3], 1):
+        scr.word(f'port{i}_dot', 1 if p['up'] else 0)
+        scr.text(f'port{i}_name', p['name'], 6)
+        scr.text(f'port{i}_speed', p['speed'], 4)
+        scr.word(f'port{i}_down', min(9999, p['down']))
+        scr.word(f'port{i}_up', min(9999, p['upl']))
+        scr.word(f'port{i}_share', (p['down'] + p['upl']) / tot * 100 if tot else 0)
+
+    # Status bar clock (every tick)
+    t = datetime.now()
+    scr.text('rtc_date', t.strftime('%a, %b ') + str(t.day), 12)
+    scr.text('rtc_time', t.strftime('%I:%M %p').lstrip('0'), 8)
+
+    if fast_only:
+        return
+
+    # Memory
+    m = src.memory()
+    gb = 2 ** 30
+    used = m['apps'] + m['zfs'] + m['cached']
+    scr.decimal('mem_used', used / gb)
+    for k in ('apps', 'zfs', 'cached', 'free'):
+        scr.decimal(f'mem_{k}', m[k] / gb)
+    scr.word('mem_bar1', used / m['total'] * 100)
+    scr.word('mem_bar2', (m['apps'] + m['zfs']) / m['total'] * 100)
+    scr.word('mem_bar3', m['apps'] / m['total'] * 100)
+
+    # Disks
+    bays = src.disks()
+    for i in range(8):
+        b = bays[i] if i < len(bays) else None
+        scr.word(f'disk_D{i + 1}', b['used'] if b else 0)
+        scr.word(f'health_D{i + 1}', b['health'] if b else 0)
+
+    # Temperatures
+    for i, tt in enumerate(src.temps(bays)[:10], 1):
+        v = tt['v'] if tt['v'] is not None else 0
+        scr.word(f'temp{i}', v)
+        scr.word(f'temp{i}_bar', min(100, v))
+
+    # Power
+    p = src.power(dt, bays)
+    scr.word('power_total', p['total'])
+    if now - state.get('power_pt', 0) >= cfg.get('power_graph_point_s', 26):
+        state['power_pt'] = now
+        scr.curve_point('power_hist', min(100, p['total'] / cfg.get('power_graph_max_w', 200) * 100))
+    for i, w in enumerate(p['parts'], 1):
+        scr.word(f'part{i}', w)
+        scr.word(f'part{i}_bar', round((w / p['total'] * 100 if p['total'] else 0) / 5))
+    u = p['ups']
+    scr.word('ups_dot', u['icon'] if u else 0)
+    scr.text('ups_state', u['state'] if u else 'no UPS', 11)
+    scr.word('ups_batt', u['batt'] if u else 0)
+    scr.word('ups_bar', u['batt'] if u else 0)
+    scr.word('ups_runtime', u['runtime'] if u else 0)
+
+    # Status bar + addressing (cheap, but only needs the slow tick)
+    s = src.system()
+    scr.text('sys_version', s['version'], 16)
+    scr.text('sys_uptime', s['uptime'], 14)
+    a = src.addressing()
+    for k in ('ip', 'gw', 'dns', 'netbird'):
+        scr.text(f'net_{k}', a[k], 15)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--config', default=os.path.join(HERE, 'config.json'))
+    ap.add_argument('--port', help='serial port, e.g. /dev/ttyUSB0 or COM5 (overrides config)')
+    ap.add_argument('--baud', type=int, help='baud rate (overrides config)')
+    ap.add_argument('--demo', action='store_true', help='send simulated values (works on any OS)')
+    ap.add_argument('--dry-run', action='store_true', help='print frames instead of sending them')
+    ap.add_argument('--once', action='store_true', help='send one full update and exit')
+    ap.add_argument('--page', type=int, choices=(0, 1), help='switch the screen to page 0 (dark) or 1 (light) at start')
+    args = ap.parse_args()
+
+    cfg_path = args.config if os.path.exists(args.config) else os.path.join(HERE, 'config.example.json')
+    cfg = json.load(open(cfg_path))
+    addresses = json.load(open(os.path.join(HERE, 'addresses.json')))
+    scr = Screen(args.port or cfg['port'], args.baud or cfg['baud'], args.dry_run, addresses, cfg.get('curve_scale', 'height'))
+    src = Demo(cfg) if args.demo else Unraid(cfg)
+
+    if args.page is not None:
+        scr.set_page(args.page)
+    state = {}
+    src.cpu(), src.network(1)  # prime the counters
+    time.sleep(1 if not args.once else 0.2)
+    update(scr, src, cfg, state)
+    if args.once:
+        return
+    last_slow = time.time()
+    resend_at = None
+    while True:
+        time.sleep(cfg['interval_s'])
+        if scr.incoming():  # a tap on Light/Dark: the new page needs its graphs again
+            resend_at = time.time() + 0.4
+        slow = time.time() - last_slow >= cfg['slow_interval_s']
+        if slow:
+            last_slow = time.time()
+        update(scr, src, cfg, state, fast_only=not slow)
+        if resend_at and time.time() >= resend_at:
+            resend_at = None
+            scr.resend_all()
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(0)

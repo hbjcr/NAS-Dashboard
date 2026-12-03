@@ -1,0 +1,41 @@
+{
+  "_comment": "Copy to config.json and edit. Values marked TODO need your hardware's names.",
+
+  "port": "/dev/ttyUSB0",
+  "baud": 115200,
+  "interval_s": 2,
+  "slow_interval_s": 10,
+
+  "_curve_scale": "How graph points are scaled: 'height' = 0..widget height in pixels, or a number for 0..N. Check on the screen.",
+  "curve_scale": "height",
+  "net_graph_max_mbps": 1000,
+  "power_graph_max_w": 200,
+  "power_graph_point_s": 26,
+
+  "_bays": "Disk serials (the 'id' Unraid shows) for bays D1..D8, in cage order. Leave empty for an empty bay.",
+  "bays": ["TODO-SERIAL-D1", "", "", "", "", "", "", ""],
+
+  "ports": ["eth0", "eth1", "eth2"],
+  "netbird_if": "wt0",
+
+  "_temps": "The 10 sensors in screen order: CPU, Chipset, Board, 10GbE, RAM, HBA, M.2 1, M.2 2, M.2 3, HDD max. chip/feature come from `sensors -j`.",
+  "temps": [
+    {"chip": "coretemp-isa-*", "feature": "Package id 0", "warn": 80, "crit": 95},
+    {"chip": "pch_*", "feature": "temp1", "warn": 80, "crit": 95},
+    {"chip": "TODO-superio-*", "feature": "TODO", "warn": 60, "crit": 75},
+    {"chip": "TODO-nic-*", "feature": "TODO", "warn": 85, "crit": 100},
+    {"chip": "spd5118-*", "feature": "temp1", "warn": 70, "crit": 85},
+    {"chip": "TODO-hba", "feature": "TODO", "warn": 85, "crit": 100},
+    {"chip": "nvme-pci-0100", "feature": "Composite", "warn": 65, "crit": 75},
+    {"chip": "nvme-pci-0200", "feature": "Composite", "warn": 65, "crit": 75},
+    {"chip": "nvme-pci-0300", "feature": "Composite", "warn": 65, "crit": 75},
+    {"source": "hdd_max", "warn": 45, "crit": 55}
+  ],
+
+  "_power": "Used when there is no UPS (or for the parts no sensor measures). ups_nominal_w: your UPS's rated watts if apcaccess has no NOMPOWER.",
+  "ups_nominal_w": 0,
+  "power_estimates": {
+    "drive_active_w": 4.0, "drive_standby_w": 0.5,
+    "board_w": 9, "hba_w": 7, "nvme_w": 6, "ram_w": 5, "backplane_w": 4, "nic_w": 4, "fans_w": 3
+  }
+}

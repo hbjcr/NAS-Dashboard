@@ -1,0 +1,698 @@
+{
+ "sys_version": {
+  "type": "label",
+  "address": "0x2000",
+  "w": 112,
+  "h": 17
+ },
+ "sys_uptime": {
+  "type": "label",
+  "address": "0x2010",
+  "w": 98,
+  "h": 17
+ },
+ "rtc_date": {
+  "type": "label",
+  "address": "0x2020",
+  "w": 84,
+  "h": 17
+ },
+ "rtc_time": {
+  "type": "label",
+  "address": "0x2030",
+  "w": 62,
+  "h": 17
+ },
+ "cpu_clock": {
+  "type": "number",
+  "address": "0x1400",
+  "w": 40,
+  "h": 14
+ },
+ "cpu_total": {
+  "type": "png",
+  "address": "0x1000",
+  "w": 57,
+  "h": 28
+ },
+ "cpu_bar": {
+  "type": "progress",
+  "address": "0x1100",
+  "w": 140,
+  "h": 6
+ },
+ "core_C0_pct": {
+  "type": "number",
+  "address": "0x1402",
+  "w": 57,
+  "h": 17
+ },
+ "core_C1_pct": {
+  "type": "number",
+  "address": "0x1404",
+  "w": 57,
+  "h": 17
+ },
+ "core_C2_pct": {
+  "type": "number",
+  "address": "0x1406",
+  "w": 57,
+  "h": 17
+ },
+ "core_C3_pct": {
+  "type": "number",
+  "address": "0x1408",
+  "w": 57,
+  "h": 17
+ },
+ "disk_D1": {
+  "type": "progress",
+  "address": "0x1101",
+  "w": 28,
+  "h": 66
+ },
+ "disk_D2": {
+  "type": "progress",
+  "address": "0x1102",
+  "w": 28,
+  "h": 66
+ },
+ "disk_D3": {
+  "type": "progress",
+  "address": "0x1103",
+  "w": 28,
+  "h": 66
+ },
+ "disk_D4": {
+  "type": "progress",
+  "address": "0x1104",
+  "w": 28,
+  "h": 66
+ },
+ "disk_D5": {
+  "type": "progress",
+  "address": "0x1105",
+  "w": 28,
+  "h": 66
+ },
+ "disk_D6": {
+  "type": "progress",
+  "address": "0x1106",
+  "w": 28,
+  "h": 66
+ },
+ "disk_D7": {
+  "type": "progress",
+  "address": "0x1107",
+  "w": 28,
+  "h": 66
+ },
+ "disk_D8": {
+  "type": "progress",
+  "address": "0x1108",
+  "w": 28,
+  "h": 66
+ },
+ "health_D1": {
+  "type": "icon",
+  "address": "0x1200",
+  "w": 6,
+  "h": 6
+ },
+ "health_D2": {
+  "type": "icon",
+  "address": "0x1201",
+  "w": 6,
+  "h": 6
+ },
+ "health_D3": {
+  "type": "icon",
+  "address": "0x1202",
+  "w": 6,
+  "h": 6
+ },
+ "health_D4": {
+  "type": "icon",
+  "address": "0x1203",
+  "w": 6,
+  "h": 6
+ },
+ "health_D5": {
+  "type": "icon",
+  "address": "0x1204",
+  "w": 6,
+  "h": 6
+ },
+ "health_D6": {
+  "type": "icon",
+  "address": "0x1205",
+  "w": 6,
+  "h": 6
+ },
+ "health_D7": {
+  "type": "icon",
+  "address": "0x1206",
+  "w": 6,
+  "h": 6
+ },
+ "health_D8": {
+  "type": "icon",
+  "address": "0x1207",
+  "w": 6,
+  "h": 6
+ },
+ "mem_used_int": {
+  "type": "png",
+  "address": "0x1001",
+  "w": 14,
+  "h": 13
+ },
+ "mem_used_dec": {
+  "type": "png",
+  "address": "0x1002",
+  "w": 7,
+  "h": 13
+ },
+ "mem_bar1": {
+  "type": "progress",
+  "address": "0x1109",
+  "w": 300,
+  "h": 22
+ },
+ "mem_bar2": {
+  "type": "progress",
+  "address": "0x110A",
+  "w": 300,
+  "h": 22
+ },
+ "mem_bar3": {
+  "type": "progress",
+  "address": "0x110B",
+  "w": 300,
+  "h": 22
+ },
+ "mem_apps_int": {
+  "type": "png",
+  "address": "0x1003",
+  "w": 18,
+  "h": 16
+ },
+ "mem_apps_dec": {
+  "type": "png",
+  "address": "0x1004",
+  "w": 9,
+  "h": 16
+ },
+ "mem_zfs_int": {
+  "type": "png",
+  "address": "0x1005",
+  "w": 18,
+  "h": 16
+ },
+ "mem_zfs_dec": {
+  "type": "png",
+  "address": "0x1006",
+  "w": 9,
+  "h": 16
+ },
+ "mem_cached_int": {
+  "type": "png",
+  "address": "0x1007",
+  "w": 18,
+  "h": 16
+ },
+ "mem_cached_dec": {
+  "type": "png",
+  "address": "0x1008",
+  "w": 9,
+  "h": 16
+ },
+ "mem_free_int": {
+  "type": "png",
+  "address": "0x1009",
+  "w": 18,
+  "h": 16
+ },
+ "mem_free_dec": {
+  "type": "png",
+  "address": "0x100A",
+  "w": 9,
+  "h": 16
+ },
+ "net_down": {
+  "type": "png",
+  "address": "0x100B",
+  "w": 60,
+  "h": 22
+ },
+ "net_up": {
+  "type": "png",
+  "address": "0x100C",
+  "w": 60,
+  "h": 22
+ },
+ "port1_dot": {
+  "type": "icon",
+  "address": "0x1208",
+  "w": 5,
+  "h": 5
+ },
+ "port1_name": {
+  "type": "label",
+  "address": "0x2040",
+  "w": 40,
+  "h": 15
+ },
+ "port1_speed": {
+  "type": "label",
+  "address": "0x2050",
+  "w": 21,
+  "h": 13
+ },
+ "port1_down": {
+  "type": "png",
+  "address": "0x100D",
+  "w": 28,
+  "h": 12
+ },
+ "port1_up": {
+  "type": "png",
+  "address": "0x100E",
+  "w": 28,
+  "h": 12
+ },
+ "port1_share": {
+  "type": "progress",
+  "address": "0x110C",
+  "w": 144,
+  "h": 3
+ },
+ "port2_dot": {
+  "type": "icon",
+  "address": "0x1209",
+  "w": 5,
+  "h": 5
+ },
+ "port2_name": {
+  "type": "label",
+  "address": "0x2060",
+  "w": 40,
+  "h": 15
+ },
+ "port2_speed": {
+  "type": "label",
+  "address": "0x2070",
+  "w": 23,
+  "h": 13
+ },
+ "port2_down": {
+  "type": "png",
+  "address": "0x100F",
+  "w": 28,
+  "h": 12
+ },
+ "port2_up": {
+  "type": "png",
+  "address": "0x1010",
+  "w": 28,
+  "h": 12
+ },
+ "port2_share": {
+  "type": "progress",
+  "address": "0x110D",
+  "w": 144,
+  "h": 3
+ },
+ "port3_dot": {
+  "type": "icon",
+  "address": "0x120A",
+  "w": 5,
+  "h": 5
+ },
+ "port3_name": {
+  "type": "label",
+  "address": "0x2080",
+  "w": 40,
+  "h": 15
+ },
+ "port3_speed": {
+  "type": "label",
+  "address": "0x2090",
+  "w": 23,
+  "h": 13
+ },
+ "port3_down": {
+  "type": "png",
+  "address": "0x1011",
+  "w": 28,
+  "h": 12
+ },
+ "port3_up": {
+  "type": "png",
+  "address": "0x1012",
+  "w": 28,
+  "h": 12
+ },
+ "port3_share": {
+  "type": "progress",
+  "address": "0x110E",
+  "w": 144,
+  "h": 3
+ },
+ "net_ip": {
+  "type": "label",
+  "address": "0x20A0",
+  "w": 91,
+  "h": 14
+ },
+ "net_gw": {
+  "type": "label",
+  "address": "0x20B0",
+  "w": 91,
+  "h": 14
+ },
+ "net_dns": {
+  "type": "label",
+  "address": "0x20C0",
+  "w": 91,
+  "h": 14
+ },
+ "net_netbird": {
+  "type": "label",
+  "address": "0x20D0",
+  "w": 91,
+  "h": 14
+ },
+ "temp1": {
+  "type": "number",
+  "address": "0x140A",
+  "w": 40,
+  "h": 15
+ },
+ "temp1_bar": {
+  "type": "progress",
+  "address": "0x110F",
+  "w": 144,
+  "h": 3
+ },
+ "temp2": {
+  "type": "number",
+  "address": "0x140C",
+  "w": 40,
+  "h": 15
+ },
+ "temp2_bar": {
+  "type": "progress",
+  "address": "0x1110",
+  "w": 144,
+  "h": 3
+ },
+ "temp3": {
+  "type": "number",
+  "address": "0x140E",
+  "w": 40,
+  "h": 15
+ },
+ "temp3_bar": {
+  "type": "progress",
+  "address": "0x1111",
+  "w": 144,
+  "h": 3
+ },
+ "temp4": {
+  "type": "number",
+  "address": "0x1410",
+  "w": 40,
+  "h": 15
+ },
+ "temp4_bar": {
+  "type": "progress",
+  "address": "0x1112",
+  "w": 144,
+  "h": 3
+ },
+ "temp5": {
+  "type": "number",
+  "address": "0x1412",
+  "w": 40,
+  "h": 15
+ },
+ "temp5_bar": {
+  "type": "progress",
+  "address": "0x1113",
+  "w": 144,
+  "h": 3
+ },
+ "temp6": {
+  "type": "number",
+  "address": "0x1414",
+  "w": 40,
+  "h": 15
+ },
+ "temp6_bar": {
+  "type": "progress",
+  "address": "0x1114",
+  "w": 144,
+  "h": 3
+ },
+ "temp7": {
+  "type": "number",
+  "address": "0x1416",
+  "w": 40,
+  "h": 15
+ },
+ "temp7_bar": {
+  "type": "progress",
+  "address": "0x1115",
+  "w": 144,
+  "h": 3
+ },
+ "temp8": {
+  "type": "number",
+  "address": "0x1418",
+  "w": 40,
+  "h": 15
+ },
+ "temp8_bar": {
+  "type": "progress",
+  "address": "0x1116",
+  "w": 144,
+  "h": 3
+ },
+ "temp9": {
+  "type": "number",
+  "address": "0x141A",
+  "w": 40,
+  "h": 15
+ },
+ "temp9_bar": {
+  "type": "progress",
+  "address": "0x1117",
+  "w": 144,
+  "h": 3
+ },
+ "temp10": {
+  "type": "number",
+  "address": "0x141C",
+  "w": 40,
+  "h": 15
+ },
+ "temp10_bar": {
+  "type": "progress",
+  "address": "0x1118",
+  "w": 144,
+  "h": 3
+ },
+ "power_total": {
+  "type": "png",
+  "address": "0x1013",
+  "w": 57,
+  "h": 28
+ },
+ "ups_dot": {
+  "type": "icon",
+  "address": "0x120B",
+  "w": 5,
+  "h": 5
+ },
+ "ups_state": {
+  "type": "label",
+  "address": "0x20E0",
+  "w": 59,
+  "h": 13
+ },
+ "ups_batt": {
+  "type": "png",
+  "address": "0x1014",
+  "w": 24,
+  "h": 14
+ },
+ "ups_bar": {
+  "type": "progress",
+  "address": "0x1119",
+  "w": 140,
+  "h": 4
+ },
+ "ups_runtime": {
+  "type": "png",
+  "address": "0x1015",
+  "w": 21,
+  "h": 13
+ },
+ "part1_bar": {
+  "type": "icon",
+  "address": "0x120C",
+  "w": 48,
+  "h": 3
+ },
+ "part1": {
+  "type": "png",
+  "address": "0x1016",
+  "w": 24,
+  "h": 14
+ },
+ "part2_bar": {
+  "type": "icon",
+  "address": "0x120D",
+  "w": 48,
+  "h": 3
+ },
+ "part2": {
+  "type": "png",
+  "address": "0x1017",
+  "w": 24,
+  "h": 14
+ },
+ "part3_bar": {
+  "type": "icon",
+  "address": "0x120E",
+  "w": 48,
+  "h": 3
+ },
+ "part3": {
+  "type": "png",
+  "address": "0x1018",
+  "w": 24,
+  "h": 14
+ },
+ "part4_bar": {
+  "type": "icon",
+  "address": "0x120F",
+  "w": 48,
+  "h": 3
+ },
+ "part4": {
+  "type": "png",
+  "address": "0x1019",
+  "w": 24,
+  "h": 14
+ },
+ "part5_bar": {
+  "type": "icon",
+  "address": "0x1210",
+  "w": 48,
+  "h": 3
+ },
+ "part5": {
+  "type": "png",
+  "address": "0x101A",
+  "w": 24,
+  "h": 14
+ },
+ "part6_bar": {
+  "type": "icon",
+  "address": "0x1211",
+  "w": 48,
+  "h": 3
+ },
+ "part6": {
+  "type": "png",
+  "address": "0x101B",
+  "w": 24,
+  "h": 14
+ },
+ "part7_bar": {
+  "type": "icon",
+  "address": "0x1212",
+  "w": 48,
+  "h": 3
+ },
+ "part7": {
+  "type": "png",
+  "address": "0x101C",
+  "w": 24,
+  "h": 14
+ },
+ "part8_bar": {
+  "type": "icon",
+  "address": "0x1213",
+  "w": 48,
+  "h": 3
+ },
+ "part8": {
+  "type": "png",
+  "address": "0x101D",
+  "w": 24,
+  "h": 14
+ },
+ "part9_bar": {
+  "type": "icon",
+  "address": "0x1214",
+  "w": 48,
+  "h": 3
+ },
+ "part9": {
+  "type": "png",
+  "address": "0x101E",
+  "w": 24,
+  "h": 14
+ },
+ "cpu_hist": {
+  "type": "curve",
+  "address": "0xC001",
+  "w": 138,
+  "h": 54
+ },
+ "core_C0_spark": {
+  "type": "curve",
+  "address": "0xC002",
+  "w": 82,
+  "h": 17
+ },
+ "core_C1_spark": {
+  "type": "curve",
+  "address": "0xC003",
+  "w": 82,
+  "h": 17
+ },
+ "core_C2_spark": {
+  "type": "curve",
+  "address": "0xC004",
+  "w": 82,
+  "h": 17
+ },
+ "core_C3_spark": {
+  "type": "curve",
+  "address": "0xC005",
+  "w": 82,
+  "h": 17
+ },
+ "net_hist_download": {
+  "type": "curve",
+  "address": "0xC006",
+  "w": 142,
+  "h": 63
+ },
+ "net_hist_upload": {
+  "type": "curve",
+  "address": "0xC007",
+  "w": 142,
+  "h": 63
+ },
+ "power_hist": {
+  "type": "curve",
+  "address": "0xC008",
+  "w": 138,
+  "h": 25
+ }
+}
