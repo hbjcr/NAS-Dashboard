@@ -2,7 +2,7 @@
 
 Two pages built from the design canvas (960 × 320): **Page0000 = dark theme** (start page) and **Page0001 = light theme**.
 They have the same widgets at the same variable addresses, so values sent by the NAS show on whichever page is visible.
-The Light/Dark button in the status bar (`button_0`, touch area x 890–960, y 0–26) jumps to the other page.
+The Light/Dark button in the status bar (`button_0`, touch area: the right third of the status bar, x 640–960, y 0–30) jumps to the other page.
 Everything static (captions, units, gridlines, dividing lines, bar tracks, decimal points) is baked into `Picture/0000.jpg` / `Picture/0001.jpg`.
 
 ## How the NAS script writes a value
