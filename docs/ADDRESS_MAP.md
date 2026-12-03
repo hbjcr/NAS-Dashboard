@@ -17,16 +17,16 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 - **Text number colour** (core %, temperatures) — write the colour to the widget's parameter address (green / amber / red by level).
 - **Icon states:** 0 hollow ring (empty / down / no data yet) · 1 green · 2 amber · 3 red · 4 hidden.
 - **Bars** are 0–100; every bar's empty track is in the background. The memory bar is three stacked bars: bar 1 = Apps+ZFS+Cached, bar 2 = Apps+ZFS, bar 3 = Apps (all as % of total RAM).
-- **Fonts:** string labels and text numbers use font `08` as a placeholder — generate small fonts in UI Editor (≈ 10–13 px; each widget's height is in the tables) and assign them. Image numbers need no font.
+- **Fonts:** string labels and text numbers use fonts 30–35 in `FontBin/` (Inter Regular 10/13 px, Medium 11/12/13 px, SemiBold 12 px), generated in UI Editor's own font format. They hold ASCII plus the ° sign; Chinese characters are blank. Image numbers need no font.
 
 ## Status bar
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `sys_version` | String label (`label_0`) | `0x2000` |  | 10, 5, 112 × 16 | ASCII text, up to 16 characters |
-| `sys_uptime` | String label (`label_1`) | `0x2010` |  | 100, 5, 98 × 16 | ASCII text, up to 14 characters |
-| `rtc_date` | String label (`label_2`) | `0x2020` |  | 723, 5, 84 × 16 | ASCII text, up to 12 characters |
-| `rtc_time` | String label (`label_3`) | `0x2030` |  | 821, 5, 62 × 16 | ASCII text, up to 8 characters |
+| `sys_version` | String label (`label_0`) | `0x2000` |  | 10, 4, 112 × 17 | ASCII text, up to 16 characters |
+| `sys_uptime` | String label (`label_1`) | `0x2010` |  | 100, 4, 98 × 17 | ASCII text, up to 14 characters |
+| `rtc_date` | String label (`label_2`) | `0x2020` |  | 723, 4, 84 × 17 | ASCII text, up to 12 characters |
+| `rtc_time` | String label (`label_3`) | `0x2030` |  | 821, 4, 62 × 17 | ASCII text, up to 8 characters |
 
 ## CPU
 
@@ -36,10 +36,10 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | `cpu_clock_dec` | Image number (`pngNumber_1`) | `0x1001` |  | 117, 31, 7 × 13 | first decimal (0–9) |
 | `cpu_total` | Image number (`pngNumber_2`) | `0x1002` |  | 8, 47, 57 × 28 |  |
 | `cpu_bar` | Progress bar (`progress_0`) | `0x1100` |  | 10, 78, 140 × 6 | 0–100 |
-| `core_C0_pct` | Text number (`number_0`) | `0x1003` | `0x1300` | 271, 50, 39 × 16 | 0–999, shown with "%"; colour via parameter address |
-| `core_C1_pct` | Text number (`number_1`) | `0x1004` | `0x1310` | 271, 75, 39 × 16 | 0–999, shown with "%"; colour via parameter address |
-| `core_C2_pct` | Text number (`number_2`) | `0x1005` | `0x1320` | 271, 101, 39 × 16 | 0–999, shown with "%"; colour via parameter address |
-| `core_C3_pct` | Text number (`number_3`) | `0x1006` | `0x1330` | 271, 126, 39 × 16 | 0–999, shown with "%"; colour via parameter address |
+| `core_C0_pct` | Text number (`number_0`) | `0x1003` | `0x1300` | 253, 49, 57 × 17 | 0–999, shown with "%"; colour via parameter address |
+| `core_C1_pct` | Text number (`number_1`) | `0x1004` | `0x1310` | 253, 74, 57 × 17 | 0–999, shown with "%"; colour via parameter address |
+| `core_C2_pct` | Text number (`number_2`) | `0x1005` | `0x1320` | 253, 100, 57 × 17 | 0–999, shown with "%"; colour via parameter address |
+| `core_C3_pct` | Text number (`number_3`) | `0x1006` | `0x1330` | 253, 126, 57 × 17 | 0–999, shown with "%"; colour via parameter address |
 | `cpu_hist` | Trend graph (`curve_0`) | `0xC001` |  | 10, 88, 138 × 54 | channel 1 — write points to 0xC001 (0–100 scale) |
 | `core_C0_spark` | Trend graph (`curve_1`) | `0xC002` |  | 191, 49, 82 × 17 | channel 2 — write points to 0xC002 (0–100 scale) |
 | `core_C1_spark` | Trend graph (`curve_2`) | `0xC003` |  | 191, 74, 82 × 17 | channel 3 — write points to 0xC003 (0–100 scale) |
@@ -93,26 +93,26 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | `net_up` | Image number (`pngNumber_14`) | `0x1012` |  | 97, 200, 60 × 22 |  |
 | `port1_dot` | Icon (`icon_8`) | `0x1208` |  | 166, 198, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `port1_name` | String label (`label_4`) | `0x2040` |  | 174, 194, 40 × 15 | ASCII text, up to 6 characters |
-| `port1_speed` | String label (`label_5`) | `0x2050` |  | 202, 195, 21 × 12 | ASCII text, up to 4 characters |
+| `port1_speed` | String label (`label_5`) | `0x2050` |  | 202, 194, 21 × 13 | ASCII text, up to 4 characters |
 | `port1_down` | Image number (`pngNumber_15`) | `0x1013` |  | 242, 195, 28 × 12 |  |
 | `port1_up` | Image number (`pngNumber_16`) | `0x1014` |  | 282, 195, 28 × 12 |  |
 | `port1_share` | Progress bar (`progress_12`) | `0x110C` |  | 166, 208, 144 × 3 | 0–100 |
 | `port2_dot` | Icon (`icon_9`) | `0x1209` |  | 166, 217, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `port2_name` | String label (`label_6`) | `0x2060` |  | 174, 212, 40 × 15 | ASCII text, up to 6 characters |
-| `port2_speed` | String label (`label_7`) | `0x2070` |  | 202, 214, 23 × 12 | ASCII text, up to 4 characters |
+| `port2_speed` | String label (`label_7`) | `0x2070` |  | 202, 213, 23 × 13 | ASCII text, up to 4 characters |
 | `port2_down` | Image number (`pngNumber_17`) | `0x1015` |  | 242, 213, 28 × 12 |  |
 | `port2_up` | Image number (`pngNumber_18`) | `0x1016` |  | 282, 213, 28 × 12 |  |
 | `port2_share` | Progress bar (`progress_13`) | `0x110D` |  | 166, 227, 144 × 3 | 0–100 |
 | `port3_dot` | Icon (`icon_10`) | `0x120A` |  | 166, 236, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `port3_name` | String label (`label_8`) | `0x2080` |  | 174, 231, 40 × 15 | ASCII text, up to 6 characters |
-| `port3_speed` | String label (`label_9`) | `0x2090` |  | 202, 232, 23 × 12 | ASCII text, up to 4 characters |
+| `port3_name` | String label (`label_8`) | `0x2080` |  | 174, 230, 40 × 15 | ASCII text, up to 6 characters |
+| `port3_speed` | String label (`label_9`) | `0x2090` |  | 202, 232, 23 × 13 | ASCII text, up to 4 characters |
 | `port3_down` | Image number (`pngNumber_19`) | `0x1017` |  | 242, 232, 28 × 12 |  |
 | `port3_up` | Image number (`pngNumber_20`) | `0x1018` |  | 282, 232, 28 × 12 |  |
 | `port3_share` | Progress bar (`progress_14`) | `0x110E` |  | 166, 246, 144 × 3 | 0–100 |
-| `net_ip` | String label (`label_10`) | `0x20A0` |  | 219, 255, 91 × 13 | ASCII text, up to 15 characters |
-| `net_gw` | String label (`label_11`) | `0x20B0` |  | 219, 268, 91 × 13 | ASCII text, up to 15 characters |
-| `net_dns` | String label (`label_12`) | `0x20C0` |  | 219, 281, 91 × 13 | ASCII text, up to 15 characters |
-| `net_netbird` | String label (`label_13`) | `0x20D0` |  | 219, 294, 91 × 13 | ASCII text, up to 15 characters |
+| `net_ip` | String label (`label_10`) | `0x20A0` |  | 219, 254, 91 × 14 | ASCII text, up to 15 characters |
+| `net_gw` | String label (`label_11`) | `0x20B0` |  | 219, 268, 91 × 14 | ASCII text, up to 15 characters |
+| `net_dns` | String label (`label_12`) | `0x20C0` |  | 219, 280, 91 × 14 | ASCII text, up to 15 characters |
+| `net_netbird` | String label (`label_13`) | `0x20D0` |  | 219, 294, 91 × 14 | ASCII text, up to 15 characters |
 | `net_hist_download` | Trend graph (`curve_5`) | `0xC006` |  | 10, 226, 142 × 63 | channel 6 — write points to 0xC006 (0–100 scale) |
 | `net_hist_upload` | Trend graph (`curve_6`) | `0xC007` |  | 10, 226, 142 × 63 | channel 7 — write points to 0xC007 (0–100 scale) |
 
@@ -120,25 +120,25 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `temp1` | Text number (`number_4`) | `0x1019` | `0x1340` | 444, 195, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp1` | Text number (`number_4`) | `0x1019` | `0x1340` | 421, 195, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp1_bar` | Progress bar (`progress_15`) | `0x110F` |  | 330, 210, 144 × 3 | 0–100 |
-| `temp2` | Text number (`number_5`) | `0x101A` | `0x1350` | 600, 195, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp2` | Text number (`number_5`) | `0x101A` | `0x1350` | 577, 195, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp2_bar` | Progress bar (`progress_16`) | `0x1110` |  | 486, 210, 144 × 3 | 0–100 |
-| `temp3` | Text number (`number_6`) | `0x101B` | `0x1360` | 444, 217, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp3` | Text number (`number_6`) | `0x101B` | `0x1360` | 421, 216, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp3_bar` | Progress bar (`progress_17`) | `0x1111` |  | 330, 232, 144 × 3 | 0–100 |
-| `temp4` | Text number (`number_7`) | `0x101C` | `0x1370` | 600, 217, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp4` | Text number (`number_7`) | `0x101C` | `0x1370` | 577, 216, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp4_bar` | Progress bar (`progress_18`) | `0x1112` |  | 486, 232, 144 × 3 | 0–100 |
-| `temp5` | Text number (`number_8`) | `0x101D` | `0x1380` | 444, 238, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp5` | Text number (`number_8`) | `0x101D` | `0x1380` | 421, 238, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp5_bar` | Progress bar (`progress_19`) | `0x1113` |  | 330, 254, 144 × 3 | 0–100 |
-| `temp6` | Text number (`number_9`) | `0x101E` | `0x1390` | 600, 238, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp6` | Text number (`number_9`) | `0x101E` | `0x1390` | 577, 238, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp6_bar` | Progress bar (`progress_20`) | `0x1114` |  | 486, 254, 144 × 3 | 0–100 |
-| `temp7` | Text number (`number_10`) | `0x101F` | `0x13A0` | 444, 260, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp7` | Text number (`number_10`) | `0x101F` | `0x13A0` | 421, 260, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp7_bar` | Progress bar (`progress_21`) | `0x1115` |  | 330, 275, 144 × 3 | 0–100 |
-| `temp8` | Text number (`number_11`) | `0x1020` | `0x13B0` | 600, 260, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp8` | Text number (`number_11`) | `0x1020` | `0x13B0` | 577, 260, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp8_bar` | Progress bar (`progress_22`) | `0x1116` |  | 486, 275, 144 × 3 | 0–100 |
-| `temp9` | Text number (`number_12`) | `0x1021` | `0x13C0` | 444, 281, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp9` | Text number (`number_12`) | `0x1021` | `0x13C0` | 421, 281, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp9_bar` | Progress bar (`progress_23`) | `0x1117` |  | 330, 296, 144 × 3 | 0–100 |
-| `temp10` | Text number (`number_13`) | `0x1022` | `0x13D0` | 600, 281, 30 × 15 | 0–999, shown with "°"; colour via parameter address |
+| `temp10` | Text number (`number_13`) | `0x1022` | `0x13D0` | 577, 281, 53 × 15 | 0–999, shown with "°"; colour via parameter address |
 | `temp10_bar` | Progress bar (`progress_24`) | `0x1118` |  | 486, 296, 144 × 3 | 0–100 |
 
 ## Power
@@ -147,7 +147,7 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 |---|---|---|---|---|---|
 | `power_total` | Image number (`pngNumber_21`) | `0x1023` |  | 649, 197, 57 × 28 |  |
 | `ups_dot` | Icon (`icon_11`) | `0x120B` |  | 650, 280, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `ups_state` | String label (`label_14`) | `0x20E0` |  | 686, 276, 59 × 12 | ASCII text, up to 11 characters |
+| `ups_state` | String label (`label_14`) | `0x20E0` |  | 686, 276, 59 × 13 | ASCII text, up to 11 characters |
 | `ups_batt` | Image number (`pngNumber_22`) | `0x1024` |  | 754, 275, 24 × 14 |  |
 | `ups_bar` | Progress bar (`progress_25`) | `0x1119` |  | 650, 291, 140 × 4 | 0–100 |
 | `ups_runtime` | Image number (`pngNumber_23`) | `0x1025` |  | 747, 298, 21 × 13 |  |
