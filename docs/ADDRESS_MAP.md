@@ -11,9 +11,9 @@ Frame: `5A A5` · length · `10` (write) · address (2 bytes) · data · CRC. Le
 - **String label** — ASCII bytes, end with `00 00`, at most the characters listed.
 - **Trend graph** — append points (0–100) to the channel buffer address `0xC00n`, as in the demo's "Buffer Curve" commands. The display does not keep curve data across page switches; resend history after a page change.
 - **Text number colour** (core %, temperatures) — write the colour to the widget's parameter address (green / amber / red by level).
-- **Icon states:** 0 hidden · 1 green · 2 amber · 3 red · 4 hollow grey ring.
+- **Icon states:** 0 hollow grey ring (empty / stopped / down / no data yet) · 1 green · 2 amber · 3 red · 4 hidden.
 - **Bars** are 0–100. The memory bar is three stacked bars: bar 1 = Apps+ZFS+Cached, bar 2 = Apps+ZFS, bar 3 = Apps (all as % of total RAM).
-- **Unused slots** (arrays/pools/VMs beyond what exists): blank the label (`00 00`), icon 0, bar 0 — these bars carry their own track picture so an unused slot is empty.
+- **Unused slots** (arrays/pools/VMs beyond what exists): blank the label (`00 00`), icon 4 (hidden), bar 0 — these bars carry their own track picture so an unused slot is empty.
 
 ## Status bar
 
@@ -72,36 +72,36 @@ Frame: `5A A5` · length · `10` (write) · address (2 bytes) · data · CRC. Le
 | `disk_D6` | Progress bar (`progress_9`) | `0x1109` |  | 632, 70, 18 × 66 | 0–100 |
 | `disk_D7` | Progress bar (`progress_10`) | `0x110A` |  | 654, 70, 18 × 66 | 0–100 |
 | `disk_D8` | Progress bar (`progress_11`) | `0x110B` |  | 677, 70, 18 × 66 | 0–100 |
-| `health_D1` | Icon (`icon_0`) | `0x1200` |  | 524, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
-| `health_D2` | Icon (`icon_1`) | `0x1201` |  | 547, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
-| `health_D3` | Icon (`icon_2`) | `0x1202` |  | 569, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
-| `health_D4` | Icon (`icon_3`) | `0x1203` |  | 592, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
-| `health_D5` | Icon (`icon_4`) | `0x1204` |  | 615, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
-| `health_D6` | Icon (`icon_5`) | `0x1205` |  | 638, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
-| `health_D7` | Icon (`icon_6`) | `0x1206` |  | 660, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
-| `health_D8` | Icon (`icon_7`) | `0x1207` |  | 683, 152, 6 × 6 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `health_D1` | Icon (`icon_0`) | `0x1200` |  | 524, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `health_D2` | Icon (`icon_1`) | `0x1201` |  | 547, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `health_D3` | Icon (`icon_2`) | `0x1202` |  | 569, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `health_D4` | Icon (`icon_3`) | `0x1203` |  | 592, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `health_D5` | Icon (`icon_4`) | `0x1204` |  | 615, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `health_D6` | Icon (`icon_5`) | `0x1205` |  | 638, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `health_D7` | Icon (`icon_6`) | `0x1206` |  | 660, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `health_D8` | Icon (`icon_7`) | `0x1207` |  | 683, 152, 6 × 6 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 
 ## Storage — arrays
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `array1_dot` | Icon (`icon_8`) | `0x1208` |  | 713, 67, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `array1_dot` | Icon (`icon_8`) | `0x1208` |  | 713, 67, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `array1_name` | String label (`label_4`) | `0x2040` |  | 720, 65, 40 × 8 | ASCII text, up to 12 characters |
 | `array1_pct` | Image number (`pngNumber_13`) | `0x1011` |  | 799, 65, 12 × 8 |  |
 | `array1_bar` | Progress bar (`progress_12`) | `0x110C` |  | 713, 74, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `array2_dot` | Icon (`icon_9`) | `0x1209` |  | 713, 85, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `array2_dot` | Icon (`icon_9`) | `0x1209` |  | 713, 85, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `array2_name` | String label (`label_5`) | `0x2050` |  | 720, 83, 40 × 8 | ASCII text, up to 12 characters |
 | `array2_pct` | Image number (`pngNumber_14`) | `0x1012` |  | 799, 83, 12 × 8 |  |
 | `array2_bar` | Progress bar (`progress_13`) | `0x110D` |  | 713, 92, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `array3_dot` | Icon (`icon_10`) | `0x120A` |  | 713, 103, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `array3_dot` | Icon (`icon_10`) | `0x120A` |  | 713, 103, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `array3_name` | String label (`label_6`) | `0x2060` |  | 720, 101, 40 × 8 | ASCII text, up to 12 characters |
 | `array3_pct` | Image number (`pngNumber_15`) | `0x1013` |  | 799, 101, 12 × 8 |  |
 | `array3_bar` | Progress bar (`progress_14`) | `0x110E` |  | 713, 110, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `array4_dot` | Icon (`icon_11`) | `0x120B` |  | 713, 121, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `array4_dot` | Icon (`icon_11`) | `0x120B` |  | 713, 121, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `array4_name` | String label (`label_7`) | `0x2070` |  | 720, 119, 40 × 8 | ASCII text, up to 12 characters |
 | `array4_pct` | Image number (`pngNumber_16`) | `0x1014` |  | 799, 119, 12 × 8 |  |
 | `array4_bar` | Progress bar (`progress_15`) | `0x110F` |  | 713, 128, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `array5_dot` | Icon (`icon_12`) | `0x120C` |  | 713, 139, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `array5_dot` | Icon (`icon_12`) | `0x120C` |  | 713, 139, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `array5_name` | String label (`label_8`) | `0x2080` |  | 720, 137, 40 × 8 | ASCII text, up to 12 characters |
 | `array5_pct` | Image number (`pngNumber_17`) | `0x1015` |  | 799, 137, 12 × 8 |  |
 | `array5_bar` | Progress bar (`progress_16`) | `0x1110` |  | 713, 146, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
@@ -110,23 +110,23 @@ Frame: `5A A5` · length · `10` (write) · address (2 bytes) · data · CRC. Le
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `pool1_dot` | Icon (`icon_13`) | `0x120D` |  | 836, 67, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `pool1_dot` | Icon (`icon_13`) | `0x120D` |  | 836, 67, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `pool1_name` | String label (`label_9`) | `0x2090` |  | 843, 65, 40 × 8 | ASCII text, up to 12 characters |
 | `pool1_pct` | Image number (`pngNumber_18`) | `0x1016` |  | 922, 65, 12 × 8 |  |
 | `pool1_bar` | Progress bar (`progress_17`) | `0x1111` |  | 836, 74, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `pool2_dot` | Icon (`icon_14`) | `0x120E` |  | 836, 85, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `pool2_dot` | Icon (`icon_14`) | `0x120E` |  | 836, 85, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `pool2_name` | String label (`label_10`) | `0x20A0` |  | 843, 83, 40 × 8 | ASCII text, up to 12 characters |
 | `pool2_pct` | Image number (`pngNumber_19`) | `0x1017` |  | 922, 83, 12 × 8 |  |
 | `pool2_bar` | Progress bar (`progress_18`) | `0x1112` |  | 836, 92, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `pool3_dot` | Icon (`icon_15`) | `0x120F` |  | 836, 103, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `pool3_dot` | Icon (`icon_15`) | `0x120F` |  | 836, 103, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `pool3_name` | String label (`label_11`) | `0x20B0` |  | 843, 101, 40 × 8 | ASCII text, up to 12 characters |
 | `pool3_pct` | Image number (`pngNumber_20`) | `0x1018` |  | 922, 101, 12 × 8 |  |
 | `pool3_bar` | Progress bar (`progress_19`) | `0x1113` |  | 836, 110, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `pool4_dot` | Icon (`icon_16`) | `0x1210` |  | 836, 121, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `pool4_dot` | Icon (`icon_16`) | `0x1210` |  | 836, 121, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `pool4_name` | String label (`label_12`) | `0x20C0` |  | 843, 119, 40 × 8 | ASCII text, up to 12 characters |
 | `pool4_pct` | Image number (`pngNumber_21`) | `0x1019` |  | 922, 119, 12 × 8 |  |
 | `pool4_bar` | Progress bar (`progress_20`) | `0x1114` |  | 836, 128, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
-| `pool5_dot` | Icon (`icon_17`) | `0x1211` |  | 836, 139, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `pool5_dot` | Icon (`icon_17`) | `0x1211` |  | 836, 139, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `pool5_name` | String label (`label_13`) | `0x20D0` |  | 843, 137, 40 × 8 | ASCII text, up to 12 characters |
 | `pool5_pct` | Image number (`pngNumber_22`) | `0x101A` |  | 922, 137, 12 × 8 |  |
 | `pool5_bar` | Progress bar (`progress_21`) | `0x1115` |  | 836, 146, 105 × 4 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
@@ -137,19 +137,19 @@ Frame: `5A A5` · length · `10` (write) · address (2 bytes) · data · CRC. Le
 |---|---|---|---|---|---|
 | `net_down` | Image number (`pngNumber_23`) | `0x101B` |  | 28, 209, 32 × 12 |  |
 | `net_up` | Image number (`pngNumber_24`) | `0x101C` |  | 73, 209, 32 × 12 |  |
-| `port1_dot` | Icon (`icon_18`) | `0x1212` |  | 129, 206, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `port1_dot` | Icon (`icon_18`) | `0x1212` |  | 129, 206, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `port1_name` | String label (`label_14`) | `0x20E0` |  | 136, 204, 20 × 8 | ASCII text, up to 6 characters |
 | `port1_speed` | String label (`label_15`) | `0x20F0` |  | 153, 204, 13 × 7 | ASCII text, up to 4 characters |
 | `port1_down` | Image number (`pngNumber_25`) | `0x101D` |  | 187, 204, 16 × 8 |  |
 | `port1_up` | Image number (`pngNumber_26`) | `0x101E` |  | 211, 204, 16 × 8 |  |
 | `port1_share` | Progress bar (`progress_22`) | `0x1116` |  | 129, 214, 98 × 4 | 0–100 |
-| `port2_dot` | Icon (`icon_19`) | `0x1213` |  | 129, 223, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `port2_dot` | Icon (`icon_19`) | `0x1213` |  | 129, 223, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `port2_name` | String label (`label_16`) | `0x2100` |  | 136, 221, 20 × 8 | ASCII text, up to 6 characters |
 | `port2_speed` | String label (`label_17`) | `0x2110` |  | 153, 222, 13 × 7 | ASCII text, up to 4 characters |
 | `port2_down` | Image number (`pngNumber_27`) | `0x101F` |  | 187, 221, 16 × 8 |  |
 | `port2_up` | Image number (`pngNumber_28`) | `0x1020` |  | 211, 221, 16 × 8 |  |
 | `port2_share` | Progress bar (`progress_23`) | `0x1117` |  | 129, 230, 98 × 4 | 0–100 |
-| `port3_dot` | Icon (`icon_20`) | `0x1214` |  | 129, 240, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `port3_dot` | Icon (`icon_20`) | `0x1214` |  | 129, 240, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `port3_name` | String label (`label_18`) | `0x2120` |  | 136, 238, 20 × 8 | ASCII text, up to 6 characters |
 | `port3_speed` | String label (`label_19`) | `0x2130` |  | 153, 238, 13 × 7 | ASCII text, up to 4 characters |
 | `port3_down` | Image number (`pngNumber_29`) | `0x1021` |  | 187, 238, 16 × 8 |  |
@@ -206,7 +206,7 @@ Frame: `5A A5` · length · `10` (write) · address (2 bytes) · data · CRC. Le
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
 | `power_total` | Image number (`pngNumber_38`) | `0x1034` |  | 482, 202, 52 × 24 |  |
-| `ups_dot` | Icon (`icon_21`) | `0x1215` |  | 495, 276, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `ups_dot` | Icon (`icon_21`) | `0x1215` |  | 495, 276, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `ups_state` | String label (`label_24`) | `0x2180` |  | 518, 274, 35 × 7 | ASCII text, up to 11 characters |
 | `ups_batt` | Image number (`pngNumber_39`) | `0x1035` |  | 571, 274, 12 × 8 |  |
 | `ups_bar` | Progress bar (`progress_42`) | `0x112A` |  | 495, 284, 95 × 4 | 0–100 |
@@ -263,23 +263,23 @@ Frame: `5A A5` · length · `10` (write) · address (2 bytes) · data · CRC. Le
 | `vm_run` | Image number (`pngNumber_59`) | `0x1049` |  | 846, 204, 11 × 17 |  |
 | `vm_total` | Image number (`pngNumber_60`) | `0x104A` |  | 861, 211, 6 × 9 |  |
 | `vm_ram` | Image number (`pngNumber_61`) | `0x104B` |  | 895, 213, 8 × 7 |  |
-| `vm1_dot` | Icon (`icon_22`) | `0x1216` |  | 846, 238, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `vm1_dot` | Icon (`icon_22`) | `0x1216` |  | 846, 238, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `vm1_name` | String label (`label_31`) | `0x21F0` |  | 852, 236, 31 × 8 | ASCII text, up to 12 characters |
 | `vm1_bar` | Progress bar (`progress_57`) | `0x1139` |  | 887, 238, 35 × 3 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
 | `vm1_cpu` | String label (`label_32`) | `0x2200` |  | 926, 236, 15 × 8 | ASCII text, up to 4 characters |
-| `vm2_dot` | Icon (`icon_23`) | `0x1217` |  | 846, 248, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `vm2_dot` | Icon (`icon_23`) | `0x1217` |  | 846, 248, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `vm2_name` | String label (`label_33`) | `0x2210` |  | 852, 247, 31 × 8 | ASCII text, up to 12 characters |
 | `vm2_bar` | Progress bar (`progress_58`) | `0x113A` |  | 887, 249, 35 × 3 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
 | `vm2_cpu` | String label (`label_34`) | `0x2220` |  | 926, 246, 15 × 8 | ASCII text, up to 4 characters |
-| `vm3_dot` | Icon (`icon_24`) | `0x1218` |  | 846, 260, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `vm3_dot` | Icon (`icon_24`) | `0x1218` |  | 846, 260, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `vm3_name` | String label (`label_35`) | `0x2230` |  | 852, 258, 31 × 8 | ASCII text, up to 12 characters |
 | `vm3_bar` | Progress bar (`progress_59`) | `0x113B` |  | 887, 260, 35 × 3 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
 | `vm3_cpu` | String label (`label_36`) | `0x2240` |  | 926, 258, 15 × 8 | ASCII text, up to 4 characters |
-| `vm4_dot` | Icon (`icon_25`) | `0x1219` |  | 846, 270, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `vm4_dot` | Icon (`icon_25`) | `0x1219` |  | 846, 270, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `vm4_name` | String label (`label_37`) | `0x2250` |  | 852, 269, 31 × 8 | ASCII text, up to 12 characters |
 | `vm4_bar` | Progress bar (`progress_60`) | `0x113C` |  | 887, 271, 35 × 3 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
 | `vm4_cpu` | String label (`label_38`) | `0x2260` |  | 926, 268, 15 × 8 | ASCII text, up to 4 characters |
-| `vm5_dot` | Icon (`icon_26`) | `0x121A` |  | 846, 282, 4 × 4 | 0 hidden · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hollow (empty/stopped/down) |
+| `vm5_dot` | Icon (`icon_26`) | `0x121A` |  | 846, 282, 4 × 4 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `vm5_name` | String label (`label_39`) | `0x2270` |  | 852, 280, 31 × 8 | ASCII text, up to 12 characters |
 | `vm5_bar` | Progress bar (`progress_61`) | `0x113D` |  | 887, 282, 35 × 3 | 0–100 (bar has its own track: hide the slot by moving it off-screen) |
 | `vm5_cpu` | String label (`label_40`) | `0x2280` |  | 926, 280, 15 × 8 | ASCII text, up to 4 characters |
