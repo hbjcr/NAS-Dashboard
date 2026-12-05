@@ -193,13 +193,54 @@ def lhm_running(ps):
     return None
 
 
+def stop_windows_feeders(psutil):
+    """Ends the task and every running copy of nasdash.py (the task's pythonw.exe, or run-windows.bat),
+    and waits until they have exited so the serial port and nasdash.log are free."""
+    run(['schtasks', '/end', '/tn', TASK])
+    procs = []
+    for p in psutil.process_iter(['cmdline']):
+        try:
+            if p.pid != os.getpid() and any(os.path.basename(str(c)).lower() == 'nasdash.py' for c in p.info['cmdline'] or []):
+                procs.append(p)
+        except (psutil.Error, OSError):
+            pass
+    for p in procs:
+        try:
+            p.terminate()
+        except psutil.Error:
+            pass
+    gone, alive = psutil.wait_procs(procs, timeout=8)
+    for p in alive:
+        try:
+            p.kill()
+        except psutil.Error:
+            pass
+    psutil.wait_procs(alive, timeout=5)
+    return len(procs)
+
+
+def remove_file(path, what):
+    """Deletes a file, retrying briefly (Windows keeps a file locked for a moment after its process exits)."""
+    for _ in range(10):
+        try:
+            os.remove(path)
+            ok(f'deleted {what}')
+            return True
+        except FileNotFoundError:
+            return True
+        except PermissionError:
+            time.sleep(0.5)
+    warn(f'could not delete {path} (still in use?) - delete it by hand')
+    return False
+
+
 def setup_windows(cfg_path):
     import ctypes
     import psutil
     if not ctypes.windll.shell32.IsUserAnAdmin():
         warn('run setup-windows.bat: setup needs administrator rights (driver, LibreHardwareMonitor task)')
         return 1
-    run(['schtasks', '/end', '/tn', TASK])  # free the serial port while detecting
+    stop_windows_feeders(psutil)  # free the serial port while detecting
 
     step('PawnIO driver (lets LibreHardwareMonitor read CPU and motherboard sensors)')
     if run(['sc', 'query', 'PawnIO']).returncode == 0:
@@ -329,20 +370,14 @@ def uninstall_windows():
         return 1
 
     step('NAS Dashboard feeder')
-    run(['schtasks', '/end', '/tn', TASK])
+    n = stop_windows_feeders(psutil)
+    ok(f'stopped ({n} running)' if n else 'not running')
     r = run(['schtasks', '/delete', '/f', '/tn', TASK])
     ok(f'sign-in task "{TASK}" ' + ('removed' if r.returncode == 0 else 'was not installed'))
-    for p in psutil.process_iter(['cmdline']):  # a copy started by hand (run-windows.bat)
-        if any(str(c).endswith('nasdash.py') for c in (p.info['cmdline'] or [])) and p.pid != os.getpid():
-            p.terminate()
-    log = os.path.join(HERE, 'nasdash.log')
-    if os.path.exists(log):
-        os.remove(log)
-        ok('deleted nasdash.log')
+    remove_file(os.path.join(HERE, 'nasdash.log'), 'nasdash.log')
     cfg = os.path.join(HERE, 'config.json')
     if os.path.exists(cfg) and ask('Delete config.json (your detected/edited settings)?'):
-        os.remove(cfg)
-        ok('deleted config.json')
+        remove_file(cfg, 'config.json')
 
     step('LibreHardwareMonitor')
     run(['schtasks', '/end', '/tn', LHM_TASK])
@@ -379,7 +414,7 @@ def uninstall_windows():
             if run(['sc', 'query', 'PawnIO']).returncode != 0:
                 ok('removed')
                 if ours:
-                    os.remove(flag)
+                    remove_file(flag, 'the PawnIO note')
             else:
                 warn('still installed (it may need a restart, or remove "PawnIO" in Settings > Apps)')
         else:
