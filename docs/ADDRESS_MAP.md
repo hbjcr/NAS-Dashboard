@@ -88,8 +88,8 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `net_down` | Image number (`pngNumber_11`) | `0x100B` |  | 22, 200, 60 × 22 |  |
-| `net_up` | Image number (`pngNumber_12`) | `0x100C` |  | 97, 200, 60 × 22 |  |
+| `net_down` | Image number (`pngNumber_11`) | `0x100B` |  | 22, 194, 60 × 22 |  |
+| `net_up` | Image number (`pngNumber_12`) | `0x100C` |  | 97, 194, 60 × 22 |  |
 | `port1_dot` | Icon (`icon_8`) | `0x1208` |  | 166, 198, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `port1_name` | String label (`label_4`) | `0x2040` |  | 174, 194, 27 × 15 | ASCII text, up to 6 characters |
 | `port1_speed` | String label (`label_5`) | `0x2050` |  | 202, 194, 21 × 13 | ASCII text, up to 4 characters |
@@ -112,8 +112,8 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | `net_gw` | String label (`label_11`) | `0x20B0` |  | 219, 268, 91 × 12 | ASCII text, up to 15 characters |
 | `net_dns` | String label (`label_12`) | `0x20C0` |  | 219, 280, 91 × 14 | ASCII text, up to 15 characters |
 | `net_netbird` | String label (`label_13`) | `0x20D0` |  | 219, 294, 91 × 14 | ASCII text, up to 15 characters |
-| `net_hist_download` | Trend graph (`curve_5`) | `0xC006` |  | 10, 226, 142 × 63 | channel 6 — write points to 0xC006 (0–100 scale) |
-| `net_hist_upload` | Trend graph (`curve_6`) | `0xC007` |  | 10, 226, 142 × 63 | channel 7 — write points to 0xC007 (0–100 scale) |
+| `net_hist_download` | Trend graph (`curve_5`) | `0xC006` |  | 10, 236, 142 × 52 | channel 6 — write points to 0xC006 (0–100 scale) |
+| `net_hist_upload` | Trend graph (`curve_6`) | `0xC007` |  | 10, 236, 142 × 52 | channel 7 — write points to 0xC007 (0–100 scale) |
 
 ## Temps
 

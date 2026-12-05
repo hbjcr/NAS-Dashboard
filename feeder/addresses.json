@@ -14,14 +14,14 @@
  "rtc_date": {
   "type": "label",
   "address": "0x2020",
-  "w": 84,
-  "h": 17
+  "w": 100,
+  "h": 30
  },
  "rtc_time": {
   "type": "label",
   "address": "0x2030",
-  "w": 62,
-  "h": 17
+  "w": 100,
+  "h": 30
  },
  "cpu_clock": {
   "type": "number",
@@ -260,7 +260,7 @@
  "port1_name": {
   "type": "label",
   "address": "0x2040",
-  "w": 40,
+  "w": 27,
   "h": 15
  },
  "port1_speed": {
@@ -296,7 +296,7 @@
  "port2_name": {
   "type": "label",
   "address": "0x2060",
-  "w": 40,
+  "w": 27,
   "h": 15
  },
  "port2_speed": {
@@ -332,7 +332,7 @@
  "port3_name": {
   "type": "label",
   "address": "0x2080",
-  "w": 40,
+  "w": 27,
   "h": 15
  },
  "port3_speed": {
@@ -369,7 +369,7 @@
   "type": "label",
   "address": "0x20B0",
   "w": 91,
-  "h": 14
+  "h": 12
  },
  "net_dns": {
   "type": "label",
@@ -681,13 +681,13 @@
   "type": "curve",
   "address": "0xC006",
   "w": 142,
-  "h": 63
+  "h": 52
  },
  "net_hist_upload": {
   "type": "curve",
   "address": "0xC007",
   "w": 142,
-  "h": 63
+  "h": 52
  },
  "power_hist": {
   "type": "curve",
