@@ -9,7 +9,7 @@
 
 ## Windows: debugging with demo data
 
-1. Install Python from python.org (tick *Add python.exe to PATH*).
+1. Install Python from python.org (tick *Add python.exe to PATH*). The only package needed is pyserial: `py -m pip install -r requirements.txt` (the batch file runs this the first time).
 2. Plug in the screen and find its COM port: `demo-windows.bat list`, or Device Manager → Ports (COM & LPT). The batch file uses **COM3** unless you give another port; change `DEFAULT_PORT` at its top to make yours the default.
 3. Run it:
 

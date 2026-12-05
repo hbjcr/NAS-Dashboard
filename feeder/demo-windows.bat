@@ -6,7 +6,7 @@ rem   demo-windows.bat COM3 --debug    ... and print every frame sent and byte r
 rem   demo-windows.bat list            list the serial ports
 set DEFAULT_PORT=COM3
 cd /d "%~dp0"
-py -c "import serial" 2>nul || py -m pip install pyserial
+py -c "import serial" 2>nul || py -m pip install -r requirements.txt
 if /i "%~1"=="list" (
     py nasdash.py --list-ports
     exit /b 0
