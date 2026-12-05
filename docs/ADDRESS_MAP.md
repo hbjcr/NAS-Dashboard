@@ -88,57 +88,51 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `net_down` | Image number (`pngNumber_11`) | `0x100B` |  | 22, 194, 60 × 22 |  |
-| `net_up` | Image number (`pngNumber_12`) | `0x100C` |  | 97, 194, 60 × 22 |  |
-| `port1_dot` | Icon (`icon_8`) | `0x1208` |  | 166, 198, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `port1_name` | String label (`label_4`) | `0x2040` |  | 174, 194, 27 × 15 | ASCII text, up to 6 characters |
-| `port1_speed` | String label (`label_5`) | `0x2050` |  | 202, 194, 21 × 13 | ASCII text, up to 4 characters |
+| `net_down` | Image number (`pngNumber_11`) | `0x100B` |  | 18, 203, 52 × 19 |  |
+| `net_up` | Image number (`pngNumber_12`) | `0x100C` |  | 82, 203, 52 × 19 |  |
+| `port1_dot` | Icon (`icon_8`) | `0x1208` |  | 174, 198, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `port1_name` | String label (`label_4`) | `0x2040` |  | 182, 194, 27 × 15 | ASCII text, up to 6 characters |
+| `port1_speed` | String label (`label_5`) | `0x2050` |  | 210, 194, 21 × 13 | ASCII text, up to 4 characters |
 | `port1_down` | Image number (`pngNumber_13`) | `0x100D` |  | 242, 195, 28 × 12 |  |
 | `port1_up` | Image number (`pngNumber_14`) | `0x100E` |  | 282, 195, 28 × 12 |  |
-| `port1_share` | Progress bar (`progress_12`) | `0x110C` |  | 166, 208, 144 × 3 | 0–100 |
-| `port2_dot` | Icon (`icon_9`) | `0x1209` |  | 166, 217, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `port2_name` | String label (`label_6`) | `0x2060` |  | 174, 212, 27 × 15 | ASCII text, up to 6 characters |
-| `port2_speed` | String label (`label_7`) | `0x2070` |  | 202, 213, 23 × 13 | ASCII text, up to 4 characters |
-| `port2_down` | Image number (`pngNumber_15`) | `0x100F` |  | 242, 213, 28 × 12 |  |
-| `port2_up` | Image number (`pngNumber_16`) | `0x1010` |  | 282, 213, 28 × 12 |  |
-| `port2_share` | Progress bar (`progress_13`) | `0x110D` |  | 166, 227, 144 × 3 | 0–100 |
-| `port3_dot` | Icon (`icon_10`) | `0x120A` |  | 166, 236, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `port3_name` | String label (`label_8`) | `0x2080` |  | 174, 230, 27 × 15 | ASCII text, up to 6 characters |
-| `port3_speed` | String label (`label_9`) | `0x2090` |  | 202, 232, 23 × 13 | ASCII text, up to 4 characters |
-| `port3_down` | Image number (`pngNumber_17`) | `0x1011` |  | 242, 232, 28 × 12 |  |
-| `port3_up` | Image number (`pngNumber_18`) | `0x1012` |  | 282, 232, 28 × 12 |  |
-| `port3_share` | Progress bar (`progress_14`) | `0x110E` |  | 166, 246, 144 × 3 | 0–100 |
+| `port1_share` | Progress bar (`progress_12`) | `0x110C` |  | 174, 208, 135 × 3 | 0–100 |
+| `port2_dot` | Icon (`icon_9`) | `0x1209` |  | 174, 217, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `port2_name` | String label (`label_6`) | `0x2060` |  | 182, 212, 27 × 15 | ASCII text, up to 6 characters |
+| `port2_speed` | String label (`label_7`) | `0x2070` |  | 210, 213, 23 × 13 | ASCII text, up to 4 characters |
+| `port2_down` | Image number (`pngNumber_15`) | `0x100F` |  | 245, 213, 28 × 12 |  |
+| `port2_up` | Image number (`pngNumber_16`) | `0x1010` |  | 285, 213, 28 × 12 |  |
+| `port2_share` | Progress bar (`progress_13`) | `0x110D` |  | 174, 227, 135 × 3 | 0–100 |
+| `port3_dot` | Icon (`icon_10`) | `0x120A` |  | 174, 236, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
+| `port3_name` | String label (`label_8`) | `0x2080` |  | 182, 230, 27 × 15 | ASCII text, up to 6 characters |
+| `port3_speed` | String label (`label_9`) | `0x2090` |  | 210, 232, 23 × 13 | ASCII text, up to 4 characters |
+| `port3_down` | Image number (`pngNumber_17`) | `0x1011` |  | 245, 232, 28 × 12 |  |
+| `port3_up` | Image number (`pngNumber_18`) | `0x1012` |  | 285, 232, 28 × 12 |  |
+| `port3_share` | Progress bar (`progress_14`) | `0x110E` |  | 174, 246, 135 × 3 | 0–100 |
 | `net_ip` | String label (`label_10`) | `0x20A0` |  | 219, 254, 91 × 14 | ASCII text, up to 15 characters |
 | `net_gw` | String label (`label_11`) | `0x20B0` |  | 219, 268, 91 × 12 | ASCII text, up to 15 characters |
 | `net_dns` | String label (`label_12`) | `0x20C0` |  | 219, 280, 91 × 14 | ASCII text, up to 15 characters |
 | `net_netbird` | String label (`label_13`) | `0x20D0` |  | 219, 294, 91 × 14 | ASCII text, up to 15 characters |
-| `net_hist_download` | Trend graph (`curve_5`) | `0xC006` |  | 10, 236, 142 × 52 | channel 6 — write points to 0xC006 (0–100 scale) |
-| `net_hist_upload` | Trend graph (`curve_6`) | `0xC007` |  | 10, 236, 142 × 52 | channel 7 — write points to 0xC007 (0–100 scale) |
+| `net_hist_download` | Trend graph (`curve_5`) | `0xC006` |  | 10, 226, 151 × 63 | channel 6 — write points to 0xC006 (0–100 scale) |
+| `net_hist_upload` | Trend graph (`curve_6`) | `0xC007` |  | 10, 226, 151 × 63 | channel 7 — write points to 0xC007 (0–100 scale) |
 
 ## Temps
 
 | Value | Widget | Address | Param | x, y, w × h | Notes |
 |---|---|---|---|---|---|
-| `temp1` | Text number (`number_5`) | `0x140A` | `0x1340` | 434, 195, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp1_bar` | Progress bar (`progress_15`) | `0x110F` |  | 330, 210, 144 × 3 | 0–100 |
-| `temp2` | Text number (`number_6`) | `0x140C` | `0x1350` | 590, 195, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp2_bar` | Progress bar (`progress_16`) | `0x1110` |  | 486, 210, 144 × 3 | 0–100 |
-| `temp3` | Text number (`number_7`) | `0x140E` | `0x1360` | 434, 216, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp3_bar` | Progress bar (`progress_17`) | `0x1111` |  | 330, 232, 144 × 3 | 0–100 |
-| `temp4` | Text number (`number_8`) | `0x1410` | `0x1370` | 590, 216, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp4_bar` | Progress bar (`progress_18`) | `0x1112` |  | 486, 232, 144 × 3 | 0–100 |
-| `temp5` | Text number (`number_9`) | `0x1412` | `0x1380` | 434, 238, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp5_bar` | Progress bar (`progress_19`) | `0x1113` |  | 330, 254, 144 × 3 | 0–100 |
-| `temp6` | Text number (`number_10`) | `0x1414` | `0x1390` | 590, 238, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp6_bar` | Progress bar (`progress_20`) | `0x1114` |  | 486, 254, 144 × 3 | 0–100 |
-| `temp7` | Text number (`number_11`) | `0x1416` | `0x13A0` | 434, 260, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp7_bar` | Progress bar (`progress_21`) | `0x1115` |  | 330, 275, 144 × 3 | 0–100 |
-| `temp8` | Text number (`number_12`) | `0x1418` | `0x13B0` | 590, 260, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp8_bar` | Progress bar (`progress_22`) | `0x1116` |  | 486, 275, 144 × 3 | 0–100 |
-| `temp9` | Text number (`number_13`) | `0x141A` | `0x13C0` | 434, 281, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp9_bar` | Progress bar (`progress_23`) | `0x1117` |  | 330, 296, 144 × 3 | 0–100 |
-| `temp10` | Text number (`number_14`) | `0x141C` | `0x13D0` | 590, 281, 40 × 15 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
-| `temp10_bar` | Progress bar (`progress_24`) | `0x1118` |  | 486, 296, 144 × 3 | 0–100 |
+| `temp1` | Text number (`number_5`) | `0x140A` | `0x1340` | 421, 197, 52 × 20 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
+| `temp1_bar` | Progress bar (`progress_15`) | `0x110F` |  | 330, 218, 143 × 4 | 0–100 |
+| `temp2` | Text number (`number_6`) | `0x140C` | `0x1350` | 578, 197, 52 × 20 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
+| `temp2_bar` | Progress bar (`progress_16`) | `0x1110` |  | 487, 218, 143 × 4 | 0–100 |
+| `temp3` | Text number (`number_7`) | `0x140E` | `0x1360` | 421, 228, 52 × 20 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
+| `temp3_bar` | Progress bar (`progress_17`) | `0x1111` |  | 330, 248, 143 × 4 | 0–100 |
+| `temp4` | Text number (`number_8`) | `0x1410` | `0x1370` | 578, 228, 52 × 20 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
+| `temp4_bar` | Progress bar (`progress_18`) | `0x1112` |  | 487, 248, 143 × 4 | 0–100 |
+| `temp5` | Text number (`number_9`) | `0x1412` | `0x1380` | 421, 258, 52 × 20 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
+| `temp5_bar` | Progress bar (`progress_19`) | `0x1113` |  | 330, 278, 143 × 4 | 0–100 |
+| `temp6` | Text number (`number_10`) | `0x1414` | `0x1390` | 578, 258, 52 × 20 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
+| `temp6_bar` | Progress bar (`progress_20`) | `0x1114` |  | 487, 278, 143 × 4 | 0–100 |
+| `temp7` | Text number (`number_11`) | `0x1416` | `0x13A0` | 421, 288, 52 × 20 | 0–999 (16-bit), the ° is in the background; colour via parameter address |
+| `temp7_bar` | Progress bar (`progress_21`) | `0x1115` |  | 330, 309, 143 × 4 | 0–100 |
 
 ## Power
 
@@ -148,24 +142,12 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | `ups_dot` | Icon (`icon_11`) | `0x120B` |  | 650, 280, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
 | `ups_state` | String label (`label_14`) | `0x20E0` |  | 686, 276, 59 × 13 | ASCII text, up to 11 characters |
 | `ups_batt` | Image number (`pngNumber_20`) | `0x1014` |  | 754, 275, 24 × 14 |  |
-| `ups_bar` | Progress bar (`progress_25`) | `0x1119` |  | 650, 291, 140 × 4 | 0–100 |
+| `ups_bar` | Progress bar (`progress_22`) | `0x1116` |  | 650, 291, 140 × 4 | 0–100 |
 | `ups_runtime` | Image number (`pngNumber_21`) | `0x1015` |  | 747, 298, 21 × 13 |  |
-| `part1_bar` | Icon (`icon_12`) | `0x120C` |  | 870, 200, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part1` | Image number (`pngNumber_22`) | `0x1016` |  | 926, 195, 24 × 14 |  |
-| `part2_bar` | Icon (`icon_13`) | `0x120D` |  | 870, 213, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part2` | Image number (`pngNumber_23`) | `0x1017` |  | 926, 207, 24 × 14 |  |
-| `part3_bar` | Icon (`icon_14`) | `0x120E` |  | 870, 226, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part3` | Image number (`pngNumber_24`) | `0x1018` |  | 926, 220, 24 × 14 |  |
-| `part4_bar` | Icon (`icon_15`) | `0x120F` |  | 870, 238, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part4` | Image number (`pngNumber_25`) | `0x1019` |  | 926, 232, 24 × 14 |  |
-| `part5_bar` | Icon (`icon_16`) | `0x1210` |  | 870, 250, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part5` | Image number (`pngNumber_26`) | `0x101A` |  | 926, 245, 24 × 14 |  |
-| `part6_bar` | Icon (`icon_17`) | `0x1211` |  | 870, 263, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part6` | Image number (`pngNumber_27`) | `0x101B` |  | 926, 257, 24 × 14 |  |
-| `part7_bar` | Icon (`icon_18`) | `0x1212` |  | 870, 276, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part7` | Image number (`pngNumber_28`) | `0x101C` |  | 926, 270, 24 × 14 |  |
-| `part8_bar` | Icon (`icon_19`) | `0x1213` |  | 870, 288, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part8` | Image number (`pngNumber_29`) | `0x101D` |  | 926, 282, 24 × 14 |  |
-| `part9_bar` | Icon (`icon_20`) | `0x1214` |  | 870, 300, 48 × 3 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
-| `part9` | Image number (`pngNumber_30`) | `0x101E` |  | 926, 295, 24 × 14 |  |
+| `part1` | Image number (`pngNumber_22`) | `0x1016` |  | 917, 197, 33 × 20 |  |
+| `part1_bar` | Icon (`icon_12`) | `0x120C` |  | 810, 218, 140 × 4 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
+| `part2` | Image number (`pngNumber_23`) | `0x1017` |  | 920, 228, 30 × 20 |  |
+| `part2_bar` | Icon (`icon_13`) | `0x120D` |  | 810, 249, 140 × 4 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
+| `part3` | Image number (`pngNumber_24`) | `0x1018` |  | 920, 259, 30 × 20 |  |
+| `part3_bar` | Icon (`icon_14`) | `0x120E` |  | 810, 280, 140 × 4 | share of total power in 5 % steps: 0–20 (value = percent ÷ 5) |
 | `power_hist` | Trend graph (`curve_7`) | `0xC008` |  | 651, 228, 138 × 25 | channel 8 — write points to 0xC008 (0–100 scale) |

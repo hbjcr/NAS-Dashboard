@@ -290,22 +290,19 @@ class Unraid:
             if ':' in line:
                 k, v = line.split(':', 1)
                 ups[k.strip()] = v.strip()
+        # Only what can be queried: CPU from RAPL (measured), drives from Unraid's spin state (estimated
+        # per drive), other = UPS-measured whole server minus both.
         est = self.cfg.get('power_estimates', {})
         drives = sum(est.get('drive_standby_w', 0.5) if b['spundown'] else est.get('drive_active_w', 4.0) for b in bays if b)
-        parts = {'CPU': cpu_w, 'Drives': drives, 'HBA': est.get('hba_w', 7), 'NVMe': est.get('nvme_w', 6),
-                 'RAM': est.get('ram_w', 5), 'Backplane': est.get('backplane_w', 4), '10GbE': est.get('nic_w', 4),
-                 'Fans': est.get('fans_w', 3)}
         total = None
         if ups.get('LOADPCT') and (ups.get('NOMPOWER') or self.cfg.get('ups_nominal_w')):
             nom = float(re.match(r'[\d.]+', ups.get('NOMPOWER', '') or '0')[0] or 0) or float(self.cfg.get('ups_nominal_w', 0))
             total = float(re.match(r'[\d.]+', ups['LOADPCT'])[0]) / 100 * nom
-        known = sum(parts.values())
-        board = max(0, total - known) if total is not None else est.get('board_w', 9)
-        if total is None:
-            total = known + board
+        if total is None:  # no UPS: nothing measures the rest, so use the configured guess
+            total = cpu_w + drives + est.get('other_w', 40)
+        other = max(0, total - cpu_w - drives)
         status = ups.get('STATUS', '')
-        return {'total': total, 'parts': [parts['CPU'], parts['Drives'], board, parts['HBA'], parts['NVMe'], parts['RAM'],
-                                          parts['Backplane'], parts['10GbE'], parts['Fans']],
+        return {'total': total, 'parts': [cpu_w, drives, other],
                 'ups': None if not ups else {
                     'state': 'on line' if 'ONLINE' in status else 'on battery' if 'ONBATT' in status else status.lower()[:11],
                     'icon': 1 if 'ONLINE' in status else 3 if 'LOWBATT' in status else 2,
@@ -354,13 +351,13 @@ class Demo:
         return {'ip': '192.168.1.20', 'gw': '192.168.1.1', 'dns': '192.168.1.1', 'netbird': '100.92.14.7'}
 
     def temps(self, bays):
-        base = [52, 48, 38, 61, 44, 55, 41, 39, 43, 41]
-        lim = [(80, 95), (80, 95), (60, 75), (85, 100), (70, 85), (85, 100), (65, 75), (65, 75), (65, 75), (45, 55)]
+        base = [52, 48, 38, 61, 44, 55, 41]
+        lim = [(80, 95), (80, 95), (60, 75), (85, 100), (70, 85), (85, 100), (45, 55)]
         return [{'v': self.walk(f't{i}', b - 4, b + 6, 1), 'warn': w, 'crit': c} for i, (b, (w, c)) in enumerate(zip(base, lim))]
 
     def power(self, dt, bays):
         cpu = 20 + self.rw['c0'] * 0.6
-        parts = [cpu, 34, 9, 7, 6, 5, 4, 4, 3]
+        parts = [cpu, 34, 38]
         return {'total': sum(parts), 'parts': parts,
                 'ups': {'state': 'on line', 'icon': 1, 'batt': 100, 'runtime': 42}}
 
@@ -429,7 +426,7 @@ def update(scr, src, cfg, state, fast_only=False):
         scr.word(f'health_D{i + 1}', b['health'] if b else 0)
 
     # Temperatures
-    for i, tt in enumerate(src.temps(bays)[:10], 1):
+    for i, tt in enumerate(src.temps(bays)[:7], 1):
         v = tt['v'] if tt['v'] is not None else 0
         scr.word(f'temp{i}', v)
         scr.word(f'temp{i}_bar', min(100, v))
