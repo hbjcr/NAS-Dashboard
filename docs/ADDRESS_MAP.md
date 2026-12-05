@@ -25,8 +25,8 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 |---|---|---|---|---|---|
 | `sys_version` | String label (`label_0`) | `0x2000` |  | 10, 4, 112 × 17 | ASCII text, up to 16 characters |
 | `sys_uptime` | String label (`label_1`) | `0x2010` |  | 130, 4, 98 × 17 | ASCII text, up to 14 characters |
-| `rtc_date` | String label (`label_2`) | `0x2020` |  | 723, 4, 84 × 17 | ASCII text, up to 12 characters |
-| `rtc_time` | String label (`label_3`) | `0x2030` |  | 810, 4, 74 × 17 | ASCII text, up to 8 characters |
+| `rtc_date` | String label (`label_2`) | `0x2020` |  | 620, 0, 100 × 30 | ASCII text, up to 12 characters |
+| `rtc_time` | String label (`label_3`) | `0x2030` |  | 750, 0, 100 × 30 | ASCII text, up to 8 characters |
 
 ## CPU
 
