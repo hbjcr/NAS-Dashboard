@@ -91,7 +91,7 @@ The feeder is one file, `feeder/nasdash.py`. It needs **Python 3.8 or newer** an
 
 | System | Python | Packages | How |
 |---|---|---|---|
-| Windows | python.org installer (tick *Add python.exe to PATH*); check with `py --version` | `pyserial` | `py -m pip install -r feeder\requirements.txt`. `demo-windows.bat` does this on its first run |
+| Windows | python.org installer (tick *Add python.exe to PATH*); check with `py -3 --version` | `pyserial` | `py -3 -m pip install -r feeder\requirements.txt`, then run the script with `py -3 nasdash.py`. Use `py -3`, not plain `py`: plain `py` follows the script's `#!` line and can start a different Python (often the Microsoft Store one) that doesn't have pyserial. `demo-windows.bat` handles all of this |
 | Unraid | **Python 3 for UNRAID** plugin (Community Apps); check with `python3 --version` | none | On Linux the serial port is driven with the standard library (`termios`), so nothing needs reinstalling after a reboot. Unraid keeps its system files in RAM, which wipes anything installed with pip |
 | Other Linux | the distribution's `python3` | none | Same as Unraid |
 

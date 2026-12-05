@@ -4,9 +4,10 @@
 Runs on the Unraid server (real data) or anywhere with --demo (simulated data).
 
   python3 nasdash.py --port /dev/ttyUSB0            # Unraid, real stats
-  py nasdash.py --port COM5 --demo                  # Windows test with fake data
-  py nasdash.py --port COM5 --demo --debug          # ... and print every frame sent / byte received
-  py nasdash.py --list-ports                        # which serial ports exist
+  py -3 nasdash.py --port COM3 --demo               # Windows test with fake data
+  py -3 nasdash.py --port COM3 --demo --debug       # ... and print every frame sent / byte received
+  py -3 nasdash.py --list-ports                     # which serial ports exist
+  (on Windows use "py -3", not "py": plain "py" follows the #! line above and may pick another Python)
   python3 nasdash.py --dry-run --demo --once        # print frames, no screen needed
 
 Linux (Unraid) needs nothing beyond Python 3: the serial port is driven with termios.
@@ -72,7 +73,7 @@ class PosixSerial:
 def open_serial(port, baud):
     if os.name == 'posix':
         return PosixSerial(port, baud)
-    import serial  # pyserial (Windows)
+    import serial  # pyserial (Windows); checked in main()
     return serial.Serial(port, baud, timeout=0, write_timeout=2)
 
 
@@ -82,7 +83,11 @@ def list_ports():
         for p in found:
             print(f'{p}  ->  {os.path.realpath(p)}')
     else:
-        from serial.tools import list_ports as lp
+        try:
+            from serial.tools import list_ports as lp
+        except ImportError:
+            print(f'pyserial is not installed for {sys.executable}: "{sys.executable}" -m pip install pyserial')
+            return
         found = list(lp.comports())
         for p in found:
             print(f'{p.device:8} {p.description}')
@@ -603,6 +608,13 @@ def main():
     cfg_path = args.config if os.path.exists(args.config) else os.path.join(HERE, 'config.example.json')
     cfg = json.load(open(cfg_path))
     addresses = json.load(open(os.path.join(HERE, 'addresses.json')))
+    if os.name != 'posix' and not args.dry_run:
+        try:
+            import serial  # noqa: F401
+        except ImportError:
+            log(f'pyserial is not installed for this Python ({sys.executable}). Install it with:')
+            log(f'    "{sys.executable}" -m pip install pyserial')
+            sys.exit(1)
     if not args.dry_run and not args.once:
         single_instance()
     scr = Screen(args.port or cfg['port'], args.baud or cfg['baud'], args.dry_run, addresses,

@@ -9,7 +9,7 @@
 
 ## Windows: debugging with demo data
 
-1. Install Python from python.org (tick *Add python.exe to PATH*). The only package needed is pyserial: `py -m pip install -r requirements.txt` (the batch file runs this the first time).
+1. Install Python from python.org (tick *Add python.exe to PATH*). The only package needed is pyserial: `py -3 -m pip install -r requirements.txt` (the batch file runs this the first time).
 2. Plug in the screen and find its COM port: `demo-windows.bat list`, or Device Manager → Ports (COM & LPT). The batch file uses **COM3** unless you give another port; change `DEFAULT_PORT` at its top to make yours the default.
 3. Run it:
 
@@ -20,7 +20,7 @@
    demo-windows.bat --debug         :: also prints every frame sent and every byte the screen sends back
    ```
 
-   Stop with Ctrl+C. Without a screen attached, `py nasdash.py --demo --dry-run --once` prints the frames.
+   Stop with Ctrl+C. Without a screen attached, `py -3 nasdash.py --demo --dry-run --once` prints the frames.
 
 `--debug` is the tool for screen problems: tapping Light/Dark should print a `<- received` line, and every value change prints the exact frame sent. You can test the timing settings in `config.json` here before using them on Unraid.
 
