@@ -14,7 +14,7 @@ Double-click **`setup-windows.bat`** and allow the administrator prompt. It:
 4. Finds the screen's COM port. It sends a harmless frame to each USB serial port, and the one that answers is the screen. It also detects your network adapters, drives, temperature sensors and UPS, prints what it found and writes `config.json`.
 5. Creates the **NAS Dashboard** sign-in task (no window; log in `nasdash.log`) and starts it.
 
-Run it again any time, e.g. after changing hardware. Settings you put in `config.json` yourself are kept. `uninstall-windows.bat` stops the dashboard and removes both tasks; LibreHardwareMonitor and PawnIO stay installed (remove them in *Settings → Apps*).
+Run it again any time, e.g. after changing hardware. Settings you put in `config.json` yourself are kept. To remove it, see [Uninstall](#uninstall).
 
 ### Unraid
 
@@ -32,7 +32,7 @@ It:
 3. Detects the screen's serial port, network interfaces, array disks and pools, `sensors` temperatures, RAPL and the UPS, prints what it found and writes `config.json`.
 4. Adds the feeder to `/boot/config/go` so it starts at every boot, and starts it now. The log is `/var/log/nasdash.log`.
 
-Run it again any time; your `config.json` settings are kept. `bash /boot/config/nasdash/setup-unraid.sh uninstall` removes everything. After editing `config.json`, restart with `bash /boot/config/nasdash/unraid-start.sh`.
+Run it again any time; your `config.json` settings are kept. After editing `config.json`, restart with `bash /boot/config/nasdash/unraid-start.sh`. To remove it, see [Uninstall](#uninstall).
 
 ## After setup: it's already running
 
@@ -58,6 +58,36 @@ Setup starts the feeder in the background, without a window. There's nothing els
 | Watch it in the console | Stop it first, then `python3 /boot/config/nasdash/nasdash.py --debug`. Ctrl+C stops it; start it in the background again afterwards |
 
 Only one copy can drive the screen at a time: a second one says "already running" and exits. That's why you stop the background copy before running it in a console.
+
+## Uninstall
+
+### Windows
+
+Double-click **`uninstall-windows.bat`** in the `feeder` folder and allow the administrator prompt.
+
+| Step | What happens |
+|---|---|
+| Dashboard | Stops it, removes the *NAS Dashboard* sign-in task and deletes `nasdash.log` |
+| `config.json` | Asks before deleting it. The default keeps it, so a later setup reuses your settings |
+| LibreHardwareMonitor | Removes its *NAS Dashboard - LibreHardwareMonitor* sign-in task. Then asks before deleting `C:\Program Files\LibreHardwareMonitor`; the default is yes if setup installed it, no if it was already there |
+| PawnIO driver | Asks before removing it; the default is yes only if setup installed it. Other monitoring or fan-control apps (e.g. FanControl) may need it |
+| Python | Stays installed. To remove the packages: `py -3 -m pip uninstall pyserial psutil` |
+
+`uninstall-windows.bat --yes` removes everything without asking. Afterwards you can delete the repository folder.
+
+### Unraid
+
+```bash
+bash /boot/config/nasdash/uninstall-unraid.sh
+```
+
+| Step | What happens |
+|---|---|
+| Feeder | Stops it and removes its line from `/boot/config/go`, so it no longer starts at boot |
+| Files | Deletes `/boot/config/nasdash` (program and `config.json`) and `/var/log/nasdash.log` |
+| Python 3 for UNRAID plugin | Asks before removing it; the default is yes only if setup installed it. Other scripts or plugins may use Python |
+
+Add `--yes` to remove everything without asking.
 
 ## What it detects
 

@@ -1086,7 +1086,9 @@ def main():
     ap.add_argument('--list-ports', action='store_true', help='list serial ports and exit')
     ap.add_argument('--setup', action='store_true',
                     help='install what is missing, detect the hardware, write config.json, start automatically')
-    ap.add_argument('--uninstall', action='store_true', help='undo --setup (stop the feeder, remove the autostart)')
+    ap.add_argument('--uninstall', action='store_true',
+                    help='undo --setup: stop the feeder, remove the autostart; asks about the rest')
+    ap.add_argument('--yes', action='store_true', help='with --uninstall: remove everything without asking')
     ap.add_argument('--list-sources', action='store_true',
                     help='show the adapter, drive and sensor names to put in config.json, and exit')
     ap.add_argument('--log', help='append messages to this file instead of the console (for a background task)')
@@ -1101,7 +1103,7 @@ def main():
 
     if args.setup or args.uninstall:
         import nasdash_setup
-        sys.exit(nasdash_setup.main(args.config, uninstall=args.uninstall))
+        sys.exit(nasdash_setup.main(args.config, uninstall=args.uninstall, assume_yes=args.yes))
     cfg_path = args.config
     cfg = load_config(cfg_path)
     addresses = json.load(open(os.path.join(HERE, 'addresses.json')))

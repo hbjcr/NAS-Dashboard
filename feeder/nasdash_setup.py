@@ -19,6 +19,7 @@ LHM_TASK = 'NAS Dashboard - LibreHardwareMonitor'
 UNRAID_DIR = '/boot/config/nasdash'
 GO_FILE = '/boot/config/go'
 GO_MARK = '# NAS Dashboard feeder (added by setup-unraid.sh)'
+PYTHON_PLUGIN = '/boot/config/plugins/dwpython.plg'
 PAWNIO_FALLBACK = ('https://raw.githubusercontent.com/LibreHardwareMonitor/LibreHardwareMonitor/master/'
                    'LibreHardwareMonitor.Windows.Forms/Resources/PawnIO_setup.exe')
 
@@ -57,6 +58,21 @@ def download(url, dest):
 
 def run(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+MARKER = 'installed-by-nas-dashboard.txt'  # left in folders setup created, so uninstall knows it may remove them
+ASSUME_YES = False
+
+
+def ask(question, default=False):
+    if ASSUME_YES:
+        return True
+    hint = '[Y/n]' if default else '[y/N]'
+    try:
+        a = input(f'   ?   {question} {hint} ').strip().lower()
+    except EOFError:
+        return default
+    return default if not a else a.startswith('y')
 
 
 # ---------------------------------------------------------------- shared: detection and config.json
@@ -201,6 +217,7 @@ def setup_windows(cfg_path):
             download(url, exe)
             r = run([exe, '-install', '-silent'], timeout=300)
             if run(['sc', 'query', 'PawnIO']).returncode == 0:
+                open(os.path.join(HERE, '.pawnio-installed-by-setup'), 'w').write('1\n')
                 ok('installed')
             else:
                 warn(f'PawnIO installer finished ({r.returncode}) but the driver is not listed: CPU/board temperatures may be missing')
@@ -229,6 +246,7 @@ def setup_windows(cfg_path):
                 if 'LibreHardwareMonitor.exe' in files:
                     exe = os.path.join(root, 'LibreHardwareMonitor.exe')
                     break
+            open(os.path.join(default_dir, MARKER), 'w').write('LibreHardwareMonitor was installed by NAS Dashboard setup\n')
             ok(f'installed {exe}')
         except Exception as e:
             warn(f'could not install LibreHardwareMonitor ({e}): temperatures and CPU watts will show 0')
@@ -277,12 +295,99 @@ def setup_windows(cfg_path):
     return 0
 
 
+def installed_programs(name):
+    """[(display name, uninstall command)] from the registry for programs whose name contains `name`."""
+    import winreg
+    out = []
+    for hive, path in ((winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'),
+                       (winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')):
+        try:
+            root = winreg.OpenKey(hive, path)
+        except OSError:
+            continue
+        for i in range(winreg.QueryInfoKey(root)[0]):
+            try:
+                k = winreg.OpenKey(root, winreg.EnumKey(root, i))
+                disp = winreg.QueryValueEx(k, 'DisplayName')[0]
+                if name.lower() not in disp.lower():
+                    continue
+                try:
+                    cmd = winreg.QueryValueEx(k, 'QuietUninstallString')[0]
+                except OSError:
+                    cmd = winreg.QueryValueEx(k, 'UninstallString')[0]
+                out.append((disp, cmd))
+            except OSError:
+                pass
+    return out
+
+
 def uninstall_windows():
-    for t in (TASK, LHM_TASK):
-        run(['schtasks', '/end', '/tn', t])
-        r = run(['schtasks', '/delete', '/f', '/tn', t])
-        (ok if r.returncode == 0 else warn)(f'task "{t}" ' + ('removed' if r.returncode == 0 else 'not found'))
-    print('LibreHardwareMonitor and the PawnIO driver stay installed (Settings > Apps to remove them).')
+    import ctypes
+    import psutil
+    if not ctypes.windll.shell32.IsUserAnAdmin():
+        warn('run uninstall-windows.bat: removing the tasks and LibreHardwareMonitor needs administrator rights')
+        return 1
+
+    step('NAS Dashboard feeder')
+    run(['schtasks', '/end', '/tn', TASK])
+    r = run(['schtasks', '/delete', '/f', '/tn', TASK])
+    ok(f'sign-in task "{TASK}" ' + ('removed' if r.returncode == 0 else 'was not installed'))
+    for p in psutil.process_iter(['cmdline']):  # a copy started by hand (run-windows.bat)
+        if any(str(c).endswith('nasdash.py') for c in (p.info['cmdline'] or [])) and p.pid != os.getpid():
+            p.terminate()
+    log = os.path.join(HERE, 'nasdash.log')
+    if os.path.exists(log):
+        os.remove(log)
+        ok('deleted nasdash.log')
+    cfg = os.path.join(HERE, 'config.json')
+    if os.path.exists(cfg) and ask('Delete config.json (your detected/edited settings)?'):
+        os.remove(cfg)
+        ok('deleted config.json')
+
+    step('LibreHardwareMonitor')
+    run(['schtasks', '/end', '/tn', LHM_TASK])
+    r = run(['schtasks', '/delete', '/f', '/tn', LHM_TASK])
+    ok(f'sign-in task "{LHM_TASK}" ' + ('removed' if r.returncode == 0 else 'was not installed'))
+    default_dir = os.path.join(os.environ.get('ProgramFiles', r'C:\Program Files'), 'LibreHardwareMonitor')
+    if os.path.isdir(default_dir):
+        ours = os.path.exists(os.path.join(default_dir, MARKER))
+        if ask(f'Remove LibreHardwareMonitor ({default_dir})?' + ('' if ours else ' It was not installed by this setup.'), ours):
+            proc = lhm_running(psutil)
+            if proc:
+                proc.terminate()
+                psutil.wait_procs([proc], timeout=10)
+            shutil.rmtree(default_dir, ignore_errors=True)
+            (ok if not os.path.exists(default_dir) else warn)(
+                'removed' if not os.path.exists(default_dir) else f'some files in {default_dir} could not be deleted')
+        else:
+            print('   --  kept')
+    else:
+        print('   --  not in Program Files, nothing to remove')
+
+    step('PawnIO driver')
+    if run(['sc', 'query', 'PawnIO']).returncode != 0:
+        print('   --  not installed')
+    else:
+        flag = os.path.join(HERE, '.pawnio-installed-by-setup')
+        ours = os.path.exists(flag)
+        if ask('Remove the PawnIO driver? Other monitoring/fan apps (e.g. FanControl) may need it.', ours):
+            progs = installed_programs('PawnIO')
+            if not progs:
+                warn('no uninstaller registered: remove "PawnIO" in Settings > Apps')
+            for disp, cmd in progs:
+                subprocess.run(cmd, shell=True)
+            if run(['sc', 'query', 'PawnIO']).returncode != 0:
+                ok('removed')
+                if ours:
+                    os.remove(flag)
+            else:
+                warn('still installed (it may need a restart, or remove "PawnIO" in Settings > Apps)')
+        else:
+            print('   --  kept')
+
+    print('\nDone. Python and its packages (pyserial, psutil) stay installed; remove them with')
+    print('   py -3 -m pip uninstall pyserial psutil      or uninstall Python in Settings > Apps.')
+    print('The repository folder itself can be deleted now.')
     return 0
 
 
@@ -315,6 +420,8 @@ def setup_unraid(cfg_path):
                 shutil.copy2(os.path.join(HERE, f), os.path.join(UNRAID_DIR, f))
         if os.path.exists(cfg_path) and not os.path.exists(os.path.join(UNRAID_DIR, 'config.json')):
             shutil.copy2(cfg_path, os.path.join(UNRAID_DIR, 'config.json'))
+    if os.environ.get('NASDASH_PLUGIN_INSTALLED'):  # setup-unraid.sh had to install Python
+        open(os.path.join(UNRAID_DIR, '.python-plugin-installed-by-setup'), 'w').write('1\n')
     ok('files copied')
     cfg_path = os.path.join(UNRAID_DIR, 'config.json')
 
@@ -340,7 +447,12 @@ def setup_unraid(cfg_path):
 
 
 def uninstall_unraid():
+    if os.geteuid() != 0:
+        warn('run as root (Unraid terminal)')
+        return 1
+    step('NAS Dashboard feeder')
     stop_running_feeders()
+    ok('stopped')
     if os.path.exists(GO_FILE):
         lines = open(GO_FILE).read().split('\n')
         keep, skip = [], False
@@ -352,14 +464,34 @@ def uninstall_unraid():
                 skip = False
                 continue
             keep.append(line)
+        while keep and keep[-1] == '' and len(keep) > 1 and keep[-2] == '':
+            keep.pop()
         open(GO_FILE, 'w').write('\n'.join(keep))
-        ok(f'removed from {GO_FILE}')
+        ok(f'removed from {GO_FILE} (no longer starts at boot)')
+    plugin_ours = os.path.exists(os.path.join(UNRAID_DIR, '.python-plugin-installed-by-setup'))
     shutil.rmtree(UNRAID_DIR, ignore_errors=True)
-    ok(f'deleted {UNRAID_DIR}')
+    ok(f'deleted {UNRAID_DIR} (program and config.json)')
+    if os.path.exists('/var/log/nasdash.log'):
+        os.remove('/var/log/nasdash.log')
+        ok('deleted /var/log/nasdash.log')
+
+    step('Python 3 for UNRAID plugin')
+    if os.path.exists(PYTHON_PLUGIN):
+        if ask('Remove it? Other scripts or plugins may use Python.', plugin_ours):
+            r = run(['plugin', 'remove', 'dwpython.plg'])
+            (ok if r.returncode == 0 else warn)('removed' if r.returncode == 0 else
+                                                 'could not remove it: use Plugins > Installed Plugins')
+        else:
+            print('   --  kept')
+    else:
+        print('   --  not installed (or installed another way), nothing to do')
+    print('\nDone.')
     return 0
 
 
-def main(cfg_path, uninstall=False):
+def main(cfg_path, uninstall=False, assume_yes=False):
+    global ASSUME_YES
+    ASSUME_YES = assume_yes
     if os.name == 'nt':
         return uninstall_windows() if uninstall else setup_windows(cfg_path)
     return uninstall_unraid() if uninstall else setup_unraid(cfg_path)

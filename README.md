@@ -16,7 +16,7 @@ The two pages are identical except for their colours. Tapping **Light/Dark** in 
 
 | Part | Notes |
 |---|---|
-| 960 × 320 UART TFT touch display programmable with UI Editor II (V2.30) | Landscape, mounted upside down (the project rotates the image 180°) |
+| A 960 × 320 UART touch display programmable with UI Editor II V2.30. This project uses EastRising's [ER-TFT4.58-1-5982](https://www.buydisplay.com/ips-4-58-inch-960x320-bar-type-hmi-display-intelligent-smart-uart-tft-lcd) (4.58", LT7689 controller) | Landscape, mounted upside down (the project rotates the image 180°). Links to everything used are under [Products and software used](#products-and-software-used) |
 | Serial connection from the server to the display | A USB-to-serial (TTL UART) adapter, or the display's own USB-serial port if it has one. Check your display's datasheet for its UART voltage and power before wiring: TX → RX, RX → TX, GND → GND |
 | Windows PC with UI Editor II V2.30 | To open, edit and build the project |
 | The machine to monitor | **Unraid 7** with the *Python 3 for UNRAID* and *User Scripts* plugins (Community Apps). Other Linux works too, but disks come from Unraid's disk list. **Or Windows 10/11** with Python 3 and, for temperatures and CPU watts, LibreHardwareMonitor |
@@ -134,6 +134,8 @@ Both print what they found. Run them again any time; settings you put in `config
 
 **There's nothing else to run afterwards:** setup leaves the feeder running in the background (no window) and it starts by itself at every sign-in or boot. To check it, stop or restart it, or watch it in a console, see [After setup](feeder/README.md#after-setup-its-already-running).
 
+**To remove it:** `feeder\uninstall-windows.bat` on Windows, or `bash /boot/config/nasdash/uninstall-unraid.sh` on Unraid. Both stop the feeder and remove its autostart, and ask before removing anything other programs might use (LibreHardwareMonitor, the PawnIO driver, the Python plugin). See [Uninstall](feeder/README.md#uninstall).
+
 Once running it needs no attention:
 - Values refresh every 2 s (CPU, network, clock) or 10 s (the rest).
 - Everything is resent every 60 s, after a Light/Dark tap, and when a disconnected adapter comes back.
@@ -142,6 +144,33 @@ Once running it needs no attention:
 The feeder README has a table of where each value comes from on each platform. Some sensors depend on hardware: not every board exposes a chipset, RAM, NIC or HBA temperature, and some CPUs don't report their watts. Unavailable values show 0.
 
 ---
+
+## Products and software used
+
+**Hardware and display tools** (EastRising, sold at buydisplay.com)
+
+| | Link |
+|---|---|
+| Display: ER-TFT4.58-1-5982, 4.58" 320×960 bar-type HMI UART TFT (LT7689 controller) | [buydisplay.com](https://www.buydisplay.com/ips-4-58-inch-960x320-bar-type-hmi-display-intelligent-smart-uart-tft-lcd) |
+| UI Editor II V2.30 and its user manual | Downloads section of the display's product page (above) |
+| Debugging Board for UART HMI Display (USB connection, flashing over UART or SD card) | [buydisplay.com](https://www.buydisplay.com/debugging-board-for-uart-hmi-display) |
+| 320×960 complete widget demo project (`Project_Widgets_960x320`), used as the reference for the widget formats | [buydisplay.com](https://www.buydisplay.com/chinese/blog/320x960-pixels.html) |
+| UI Editor II tutorial videos (linked from the manual) | [buydisplay.com](https://www.buydisplay.com/blog/Tutorial-Video-Collection-for-UI-Editor-II.html) |
+
+**Software**
+
+| | What it's used for | Link |
+|---|---|---|
+| Unraid | the NAS operating system | [unraid.net](https://unraid.net/) |
+| Python 3 for UNRAID (plugin) | Python on Unraid | [Community Apps](https://ca.unraid.net/apps/python-3-for-unraid-1yap4lr1a085yr) |
+| Python | runs the feeder | [python.org](https://www.python.org/downloads/) |
+| pyserial, psutil | serial port and system stats on Windows | [pyserial](https://pypi.org/project/pyserial/), [psutil](https://pypi.org/project/psutil/) |
+| LibreHardwareMonitor | temperatures, CPU watts and clocks on Windows | [GitHub](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) |
+| PawnIO | the driver LibreHardwareMonitor uses to read sensors | [pawnio.eu](https://pawnio.eu/) |
+| apcupsd | UPS status and load | [apcupsd.org](http://www.apcupsd.org/) |
+| NetBird | the VPN whose address the Network tile shows | [netbird.io](https://netbird.io/) |
+| ipify | public IP lookup | [ipify.org](https://www.ipify.org/) |
+| Inter | the typeface of the on-screen text (fonts 22–29) | [rsms.me/inter](https://rsms.me/inter/) |
 
 ## Sending values from your own code
 
