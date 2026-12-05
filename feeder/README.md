@@ -10,13 +10,14 @@
 ## Windows: debugging with demo data
 
 1. Install Python from python.org (tick *Add python.exe to PATH*).
-2. Plug in the USB-serial adapter and find its COM port: run `demo-windows.bat` with no arguments, or look in Device Manager → Ports (COM & LPT).
+2. Plug in the screen and find its COM port: `demo-windows.bat list`, or Device Manager → Ports (COM & LPT). The batch file uses **COM3** unless you give another port; change `DEFAULT_PORT` at its top to make yours the default.
 3. Run it:
 
    ```bat
    cd <repo>\feeder
-   demo-windows.bat COM5            :: demo data on COM5
-   demo-windows.bat COM5 --debug    :: also prints every frame sent and every byte the screen sends back
+   demo-windows.bat                 :: demo data on COM3
+   demo-windows.bat COM5            :: demo data on another port
+   demo-windows.bat --debug         :: also prints every frame sent and every byte the screen sends back
    ```
 
    Stop with Ctrl+C. Without a screen attached, `py nasdash.py --demo --dry-run --once` prints the frames.

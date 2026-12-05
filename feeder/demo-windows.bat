@@ -1,16 +1,20 @@
 @echo off
 rem Windows debugging: sends simulated stats to the screen.
-rem   demo-windows.bat COM5            run with demo data on COM5
-rem   demo-windows.bat COM5 --debug    ... and print every frame sent and byte received
-rem   demo-windows.bat                 list the serial ports
+rem   demo-windows.bat                 demo data on COM3 (the default port below)
+rem   demo-windows.bat COM5            demo data on another port
+rem   demo-windows.bat COM3 --debug    ... and print every frame sent and byte received
+rem   demo-windows.bat list            list the serial ports
+set DEFAULT_PORT=COM3
 cd /d "%~dp0"
 py -c "import serial" 2>nul || py -m pip install pyserial
-if "%~1"=="" (
+if /i "%~1"=="list" (
     py nasdash.py --list-ports
-    echo.
-    echo Usage: demo-windows.bat COMn [--debug]
     exit /b 0
 )
-set PORT=%~1
-shift
+set PORT=%DEFAULT_PORT%
+set ARG1=%~1
+if /i "%ARG1:~0,3%"=="COM" (
+    set PORT=%ARG1%
+    shift
+)
 py nasdash.py --demo --port %PORT% %1 %2 %3 %4

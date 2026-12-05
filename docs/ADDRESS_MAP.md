@@ -2,7 +2,7 @@
 
 Two pages built from the design canvas (960 × 320): **Page0000 = dark theme** (start page) and **Page0001 = light theme**.
 They have the same widgets at the same variable addresses, so values sent by the NAS show on whichever page is visible.
-The Light/Dark button in the status bar (`button_0`, touch area: the right third of the status bar, x 640–960, y 0–30) jumps to the other page.
+The Light/Dark button in the status bar (`button_0`, touch area: the top-right corner, x 860–960, y 0–75) jumps to the other page.
 Everything static (captions, units, gridlines, dividing lines, bar tracks, decimal points) is baked into `Picture/0000.jpg` / `Picture/0001.jpg`.
 
 ## How the NAS script writes a value
@@ -17,7 +17,7 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 - **Text number colour** (core %, temperatures) — write the colour to the widget's parameter address (green / amber / red by level).
 - **Icon states:** 0 hollow ring (empty / down / no data yet) · 1 green · 2 amber · 3 red · 4 hidden.
 - **Bars** are 0–100; every bar's empty track is in the background. The memory bar is three stacked bars: bar 1 = Apps+ZFS+Cached, bar 2 = Apps+ZFS, bar 3 = Apps (all as % of total RAM).
-- **Fonts:** string labels and text numbers use fonts 30–35 in `FontBin/` (Inter Regular 10/13 px, Medium 11/12/13 px, SemiBold 12 px), generated in UI Editor's own font format. They hold ASCII plus the ° sign; Chinese characters are blank. Image numbers need no font.
+- **Fonts:** string labels and text numbers use fonts 22–29 in `FontBin/` (Inter Regular 10/13 px, Medium 11/12/13 px, SemiBold 12/16 px, Bold 11 px), generated in UI Editor's own font format. They hold ASCII plus the ° sign; Chinese characters are blank. Image numbers need no font.
 
 ## Status bar
 
