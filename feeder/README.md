@@ -34,6 +34,31 @@ It:
 
 Run it again any time; your `config.json` settings are kept. `bash /boot/config/nasdash/setup-unraid.sh uninstall` removes everything. After editing `config.json`, restart with `bash /boot/config/nasdash/unraid-start.sh`.
 
+## After setup: it's already running
+
+Setup starts the feeder in the background, without a window. There's nothing else to launch: the screen fills in within a few seconds, and the feeder starts again by itself at every Windows sign-in or Unraid boot.
+
+### Windows
+
+| What | How |
+|---|---|
+| Check it's running | Open `feeder\nasdash.log`: it should show `nasdash started (real Windows data, config.json)` and `connected to COMx at 115200 baud`. Or in Task Scheduler, the **NAS Dashboard** task shows *Running* |
+| Stop it | `schtasks /end /tn "NAS Dashboard"` |
+| Start it again (background) | `schtasks /run /tn "NAS Dashboard"`, or sign out and back in |
+| Watch it in a console window | Stop it first, then run `run-windows.bat` (add `--debug` to see every frame sent and received). Ctrl+C stops it; start the background task again afterwards |
+| Apply changes to `config.json` | Stop it, then start it again |
+
+### Unraid
+
+| What | How |
+|---|---|
+| Check it's running | `pgrep -fa nasdash.py`, and `tail -f /var/log/nasdash.log` to follow the log |
+| Stop it | `pkill -f nasdash.py` |
+| Start or restart it (background) | `bash /boot/config/nasdash/unraid-start.sh`. Also use this after editing `config.json` |
+| Watch it in the console | Stop it first, then `python3 /boot/config/nasdash/nasdash.py --debug`. Ctrl+C stops it; start it in the background again afterwards |
+
+Only one copy can drive the screen at a time: a second one says "already running" and exits. That's why you stop the background copy before running it in a console.
+
 ## What it detects
 
 Everything set to `"auto"`, or left out of `config.json`, is detected. Detection keeps running, so a screen plugged in later, or disks that appear once the array starts, are picked up by themselves.

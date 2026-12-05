@@ -132,6 +132,8 @@ It installs the Python plugin if needed, copies the feeder to the flash drive, d
 
 Both print what they found. Run them again any time; settings you put in `config.json` yourself are kept.
 
+**There's nothing else to run afterwards:** setup leaves the feeder running in the background (no window) and it starts by itself at every sign-in or boot. To check it, stop or restart it, or watch it in a console, see [After setup](feeder/README.md#after-setup-its-already-running).
+
 Once running it needs no attention:
 - Values refresh every 2 s (CPU, network, clock) or 10 s (the rest).
 - Everything is resent every 60 s, after a Light/Dark tap, and when a disconnected adapter comes back.
