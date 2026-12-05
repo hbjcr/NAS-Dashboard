@@ -8,7 +8,7 @@ if not defined PY (
     echo Python 3 was not found. Install it from https://www.python.org/downloads/ and tick "Add python.exe to PATH".
     exit /b 1
 )
-"%PY%" -c "import serial, psutil" 2>nul || "%PY%" -m pip install -r "%~dp0requirements.txt"
+"%PY%" -c "import serial, psutil" 2>nul || "%PY%" -m pip install -q --disable-pip-version-check -r "%~dp0requirements.txt"
 "%PY%" -c "import serial, psutil" 2>nul || (
     echo The packages in requirements.txt could not be installed for %PY%
     exit /b 1

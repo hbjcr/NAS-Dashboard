@@ -270,9 +270,14 @@ def fmt_uptime(sec):
 
 
 def fmt_speed(mbps):
-    if mbps <= 0:
+    """Link speed in at most 4 characters: 100M, 866M, 1G, 2.5G, 10G. Unknown -> ''."""
+    # Windows reports an unknown speed as 2^32-1 bit/s (4294 Mb/s); its loopback says 2^30 (1073 Mb/s)
+    if mbps <= 0 or int(mbps) in (4294, 1073):
         return ''
-    return f'{mbps / 1000:g}G' if mbps >= 1000 else f'{mbps}M'
+    if mbps < 1000:
+        return f'{int(mbps)}M'
+    g = mbps / 1000
+    return (f'{g:.1f}'.rstrip('0').rstrip('.') if g < 10 else f'{g:.0f}') + 'G'
 
 
 def port_entries(cfg):
@@ -604,7 +609,7 @@ class Windows(Source):
         if time.time() - self.lhm_at < 1.5:
             return self.lhm_data
         self.lhm_at = time.time()
-        url = self.cfg.get('lhm_url', 'http://localhost:8085/data.json')
+        url = self.cfg.get('lhm_url', 'http://127.0.0.1:8085/data.json')
         try:
             with urllib.request.urlopen(url, timeout=1) as r:
                 tree = json.loads(r.read().decode('utf-8', 'replace'))
@@ -728,14 +733,15 @@ class Windows(Source):
 
     def list_sources(self):
         import socket
+        print('Names are shown exactly as they go in config.json.')
         print('Network adapters (for "ports"):')
         for name, st in sorted(self.ps.net_if_stats().items()):
             ip = [a.address for a in self.ps.net_if_addrs().get(name, []) if a.family == socket.AF_INET]
-            print(f'  {name!r:32} {"up" if st.isup else "down":5} {fmt_speed(st.speed) or "-":5} {ip[0] if ip else ""}')
+            print(f'  {json.dumps(name):34} {"up" if st.isup else "down":5} {fmt_speed(st.speed) or "-":5} {ip[0] if ip else ""}')
         print('Drives (for "bays"):')
         for d in self.ps.disk_partitions():
             try:
-                print(f'  {d.mountpoint!r:10} {d.fstype:6} {self.ps.disk_usage(d.mountpoint).percent:5.1f} % used')
+                print(f'  {json.dumps(d.mountpoint):10} {d.fstype:6} {self.ps.disk_usage(d.mountpoint).percent:5.1f} % used')
             except OSError:
                 pass
         self.lhm_at = 0
@@ -743,7 +749,7 @@ class Windows(Source):
         print(f'LibreHardwareMonitor sensors (for "temps", "lhm_cpu_power", bay "temp"): {len(sensors)} found')
         for path, sid, v in sensors:
             if any(k in sid for k in ('/temperature/', '/power/', '/clock/')):
-                print(f'  {path:60} {sid:36} {v:g}')
+                print(f'  {json.dumps(path):62} {sid:36} {v:g}')
         u = self.ups()
         print('UPS:', u if u else 'none found (apcupsd on ' + f"{self.cfg.get('ups_host', '127.0.0.1')}:{self.cfg.get('ups_port', 3551)}, or a USB UPS battery)")
 

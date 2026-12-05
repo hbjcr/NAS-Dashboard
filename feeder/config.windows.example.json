@@ -31,7 +31,7 @@
   "public_ip_refresh_s": 900,
 
   "_lhm": "Temperatures, CPU watts and real CPU clocks come from LibreHardwareMonitor: start it, then Options > Remote Web Server > Run. Patterns match 'Hardware/Group/Sensor' paths or sensor ids (wildcards allowed; the hottest match is shown).",
-  "lhm_url": "http://localhost:8085/data.json",
+  "lhm_url": "http://127.0.0.1:8085/data.json",
   "lhm_cpu_power": ["*/Powers/CPU Package", "*/Powers/Package"],
   "lhm_cpu_clock": ["*/Clocks/Core #*", "*/Clocks/P-Core #*"],
 
