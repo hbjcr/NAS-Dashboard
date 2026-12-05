@@ -17,6 +17,9 @@
 
   "ports": ["eth0", "eth1", "eth2"],
   "netbird_if": "wt0",
+  "_public_ip": "The public IP comes from this service (plain-text reply), refreshed every public_ip_refresh_s seconds.",
+  "public_ip_url": "https://api.ipify.org",
+  "public_ip_refresh_s": 900,
 
   "_temps": "The 7 sensors in screen order: CPU, Chipset, Board, 10GbE, RAM, HBA, HDD max. chip/feature come from `sensors -j`.",
   "temps": [

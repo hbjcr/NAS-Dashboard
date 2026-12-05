@@ -10,7 +10,7 @@ Runs on the Unraid server (real data) or anywhere with --demo (simulated data).
 Only dependency: pyserial (not needed for --dry-run).
 Frame format: 5A A5 | len | 10 | addr(2) | data | CRC-16/Modbus (low byte first).
 """
-import argparse, collections, fnmatch, glob, json, math, os, random, re, subprocess, sys, time
+import argparse, collections, fnmatch, glob, json, math, os, random, re, subprocess, sys, time, urllib.request
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -243,14 +243,26 @@ class Unraid:
         self.prev_net = cur
         return ports
 
+    def public_ip(self):
+        """Asks an outside service (public_ip_url) for the address the internet sees; at most every 15 min."""
+        now = time.time()
+        if now - getattr(self, 'pub_at', 0) >= self.cfg.get('public_ip_refresh_s', 900):
+            self.pub_at = now
+            try:
+                with urllib.request.urlopen(self.cfg.get('public_ip_url', 'https://api.ipify.org'), timeout=3) as r:
+                    ip = r.read(64).decode().strip()
+                if re.fullmatch(r'\d{1,3}(\.\d{1,3}){3}', ip):
+                    self.pub = ip
+            except Exception:
+                self.pub_at = now - self.cfg.get('public_ip_refresh_s', 900) + 60  # offline: retry in a minute
+        return getattr(self, 'pub', '-')
+
     def addressing(self):
         route = run(['ip', '-4', 'route', 'show', 'default'])
-        gw = re.search(r'via (\S+)', route)
         dev = re.search(r'dev (\S+)', route)
         ip = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', dev[1]]) if dev else '')
-        dns = re.search(r'^nameserver\s+(\S+)', read('/etc/resolv.conf'), re.M)
         nb = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', self.cfg.get('netbird_if', 'wt0')]))
-        return {'ip': ip[1] if ip else '-', 'gw': gw[1] if gw else '-', 'dns': dns[1] if dns else '-', 'netbird': nb[1] if nb else '-'}
+        return {'ip': ip[1] if ip else '-', 'public': self.public_ip(), 'netbird': nb[1] if nb else '-'}
 
     def temps(self, bays):
         try:
@@ -348,7 +360,7 @@ class Demo:
                 {'name': 'eth2', 'up': False, 'speed': '2.5G', 'down': 0, 'upl': 0}]
 
     def addressing(self):
-        return {'ip': '192.168.1.20', 'gw': '192.168.1.1', 'dns': '192.168.1.1', 'netbird': '100.92.14.7'}
+        return {'ip': '192.168.1.20', 'public': '203.0.113.254', 'netbird': '100.92.14.7'}
 
     def temps(self, bays):
         base = [52, 48, 38, 61, 44, 55, 41]
@@ -452,7 +464,7 @@ def update(scr, src, cfg, state, fast_only=False):
     scr.text('sys_version', s['version'], 16)
     scr.text('sys_uptime', s['uptime'], 14)
     a = src.addressing()
-    for k in ('ip', 'gw', 'dns', 'netbird'):
+    for k in ('ip', 'public', 'netbird'):
         scr.text(f'net_{k}', a[k], 15)
 
 

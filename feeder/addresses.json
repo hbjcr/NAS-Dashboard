@@ -365,21 +365,15 @@
   "w": 91,
   "h": 14
  },
- "net_gw": {
+ "net_public": {
   "type": "label",
   "address": "0x20B0",
-  "w": 91,
-  "h": 12
- },
- "net_dns": {
-  "type": "label",
-  "address": "0x20C0",
   "w": 91,
   "h": 14
  },
  "net_netbird": {
   "type": "label",
-  "address": "0x20D0",
+  "address": "0x20C0",
   "w": 91,
   "h": 14
  },
@@ -481,7 +475,7 @@
  },
  "ups_state": {
   "type": "label",
-  "address": "0x20E0",
+  "address": "0x20D0",
   "w": 59,
   "h": 13
  },

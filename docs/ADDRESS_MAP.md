@@ -108,10 +108,9 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 | `port3_down` | Image number (`pngNumber_17`) | `0x1011` |  | 245, 232, 28 × 12 |  |
 | `port3_up` | Image number (`pngNumber_18`) | `0x1012` |  | 285, 232, 28 × 12 |  |
 | `port3_share` | Progress bar (`progress_14`) | `0x110E` |  | 174, 246, 135 × 3 | 0–100 |
-| `net_ip` | String label (`label_10`) | `0x20A0` |  | 219, 254, 91 × 14 | ASCII text, up to 15 characters |
-| `net_gw` | String label (`label_11`) | `0x20B0` |  | 219, 268, 91 × 12 | ASCII text, up to 15 characters |
-| `net_dns` | String label (`label_12`) | `0x20C0` |  | 219, 280, 91 × 14 | ASCII text, up to 15 characters |
-| `net_netbird` | String label (`label_13`) | `0x20D0` |  | 219, 294, 91 × 14 | ASCII text, up to 15 characters |
+| `net_ip` | String label (`label_10`) | `0x20A0` |  | 219, 256, 91 × 14 | ASCII text, up to 15 characters |
+| `net_public` | String label (`label_11`) | `0x20B0` |  | 219, 272, 91 × 14 | ASCII text, up to 15 characters |
+| `net_netbird` | String label (`label_12`) | `0x20C0` |  | 219, 290, 91 × 14 | ASCII text, up to 15 characters |
 | `net_hist_download` | Trend graph (`curve_5`) | `0xC006` |  | 10, 226, 151 × 63 | channel 6 — write points to 0xC006 (0–100 scale) |
 | `net_hist_upload` | Trend graph (`curve_6`) | `0xC007` |  | 10, 226, 151 × 63 | channel 7 — write points to 0xC007 (0–100 scale) |
 
@@ -140,7 +139,7 @@ CRC is CRC-16/Modbus over command + address + data, sent low byte first — it m
 |---|---|---|---|---|---|
 | `power_total` | Image number (`pngNumber_19`) | `0x1013` |  | 649, 197, 57 × 28 |  |
 | `ups_dot` | Icon (`icon_11`) | `0x120B` |  | 650, 280, 5 × 5 | 0 hollow ring (empty/stopped/down/no data) · 1 green OK · 2 amber busy/warning · 3 red failed · 4 hidden |
-| `ups_state` | String label (`label_14`) | `0x20E0` |  | 686, 276, 59 × 13 | ASCII text, up to 11 characters |
+| `ups_state` | String label (`label_13`) | `0x20D0` |  | 686, 276, 59 × 13 | ASCII text, up to 11 characters |
 | `ups_batt` | Image number (`pngNumber_20`) | `0x1014` |  | 754, 275, 24 × 14 |  |
 | `ups_bar` | Progress bar (`progress_22`) | `0x1116` |  | 650, 291, 140 × 4 | 0–100 |
 | `ups_runtime` | Image number (`pngNumber_21`) | `0x1015` |  | 747, 298, 21 × 13 |  |
