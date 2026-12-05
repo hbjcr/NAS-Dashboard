@@ -4,16 +4,90 @@
 Runs on the Unraid server (real data) or anywhere with --demo (simulated data).
 
   python3 nasdash.py --port /dev/ttyUSB0            # Unraid, real stats
-  python3 nasdash.py --port COM5 --demo             # Windows test with fake data
+  py nasdash.py --port COM5 --demo                  # Windows test with fake data
+  py nasdash.py --port COM5 --demo --debug          # ... and print every frame sent / byte received
+  py nasdash.py --list-ports                        # which serial ports exist
   python3 nasdash.py --dry-run --demo --once        # print frames, no screen needed
 
-Only dependency: pyserial (not needed for --dry-run).
+Linux (Unraid) needs nothing beyond Python 3: the serial port is driven with termios.
+Windows needs pyserial (py -m pip install pyserial).
 Frame format: 5A A5 | len | 10 | addr(2) | data | CRC-16/Modbus (low byte first).
 """
-import argparse, collections, fnmatch, glob, json, math, os, random, re, subprocess, sys, time, urllib.request
+import argparse, collections, fnmatch, glob, json, math, os, random, re, subprocess, sys, time, traceback, urllib.request
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def log(msg):
+    print(f'{datetime.now():%Y-%m-%d %H:%M:%S} {msg}', flush=True)
+
+
+# ---------------------------------------------------------------- serial port
+class PosixSerial:
+    """Raw 8N1 serial port with the standard library only (Linux/Unraid: no pyserial to reinstall after reboots)."""
+
+    def __init__(self, port, baud):
+        import termios
+        rate = getattr(termios, f'B{baud}', None)
+        if rate is None:
+            raise ValueError(f'unsupported baud rate {baud}')
+        self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        attr = termios.tcgetattr(self.fd)
+        attr[0] = 0                                                         # iflag: raw input
+        attr[1] = 0                                                         # oflag: raw output
+        attr[2] = termios.CS8 | termios.CREAD | termios.CLOCAL              # cflag: 8 data bits, no parity, 1 stop
+        attr[3] = 0                                                         # lflag: no echo, no line editing
+        attr[4] = attr[5] = rate
+        attr[6][termios.VMIN] = 0
+        attr[6][termios.VTIME] = 0
+        termios.tcsetattr(self.fd, termios.TCSANOW, attr)
+        termios.tcflush(self.fd, termios.TCIOFLUSH)
+
+    def write(self, data):
+        view = memoryview(data)
+        deadline = time.time() + 2
+        while view:
+            try:
+                n = os.write(self.fd, view)
+                view = view[n:]
+            except BlockingIOError:
+                if time.time() > deadline:
+                    raise OSError('serial write timed out')
+                time.sleep(0.005)
+
+    def read(self, n):
+        try:
+            return os.read(self.fd, n)
+        except BlockingIOError:
+            return b''
+
+    def close(self):
+        try:
+            os.close(self.fd)
+        except OSError:
+            pass
+
+
+def open_serial(port, baud):
+    if os.name == 'posix':
+        return PosixSerial(port, baud)
+    import serial  # pyserial (Windows)
+    return serial.Serial(port, baud, timeout=0, write_timeout=2)
+
+
+def list_ports():
+    if os.name == 'posix':
+        found = sorted(glob.glob('/dev/serial/by-id/*')) or sorted(glob.glob('/dev/ttyUSB*') + glob.glob('/dev/ttyACM*'))
+        for p in found:
+            print(f'{p}  ->  {os.path.realpath(p)}')
+    else:
+        from serial.tools import list_ports as lp
+        found = list(lp.comports())
+        for p in found:
+            print(f'{p.device:8} {p.description}')
+    if not found:
+        print('no serial ports found - is the USB-serial adapter plugged in?')
 
 
 # ---------------------------------------------------------------- protocol
@@ -35,24 +109,59 @@ def frame(addr, payload):
 class Screen:
     """Sends values by widget id (see addresses.json); skips values that did not change."""
 
-    def __init__(self, port, baud, dry_run, addresses, curve_scale):
+    def __init__(self, port, baud, dry_run, addresses, curve_scale, debug=False):
         self.addr = addresses
         self.dry = dry_run
+        self.debug = debug
+        self.port, self.baud = port, baud
         self.cache = {}
         self.curve_scale = curve_scale
         self.hist = {k: collections.deque(maxlen=v['w']) for k, v in addresses.items() if v['type'] == 'curve'}
         self.ser = None
-        if not dry_run:
-            import serial  # pyserial
-            self.ser = serial.Serial(port, baud, timeout=0)
+        self.next_try = 0
+
+    def connected(self):
+        """Opens the port if needed (retrying every 5 s); True when frames can be sent."""
+        if self.dry or self.ser is not None:
+            return True
+        if time.time() < self.next_try:
+            return False
+        try:
+            self.ser = open_serial(self.port, self.baud)
+            log(f'connected to {self.port} at {self.baud} baud')
+            return True
+        except Exception as e:
+            self.next_try = time.time() + 5
+            if not getattr(self, 'warned', False):
+                log(f'cannot open {self.port}: {e} - retrying every 5 s')
+                self.warned = True
+            return False
+
+    def _drop(self, err):
+        log(f'serial port lost ({err}) - reconnecting')
+        try:
+            self.ser.close()
+        except Exception:
+            pass
+        self.ser = None
+        self.warned = False
+        self.next_try = time.time() + 2
 
     def _send(self, addr, payload, label=''):
         f = frame(addr, payload)
         if self.dry:
             print(f'{label:>18}  {f.hex(" ").upper()}')
-        else:
+            return
+        if self.ser is None:
+            return
+        try:
             self.ser.write(f)
-            time.sleep(0.002)  # give the screen a moment between frames
+        except Exception as e:  # unplugged adapter, screen power loss on some adapters
+            self._drop(e)
+            return
+        if self.debug:
+            log(f'-> {label:>18}  {f.hex(" ").upper()}')
+        time.sleep(0.002)  # give the screen a moment between frames
 
     def word(self, wid, value):
         """Image number / text number / progress bar / icon: one 16-bit word."""
@@ -105,6 +214,7 @@ class Screen:
         self.cache.clear()
         for wid, v in cached.items():
             if isinstance(v, bytes):
+                self.cache[wid] = v
                 self._send(int(self.addr[wid]['address'], 16), v + b'\x00\x00', wid)
             else:
                 self.word(wid, v)
@@ -117,7 +227,13 @@ class Screen:
         """True when the screen sent something (e.g. the Light/Dark button was tapped)."""
         if self.ser is None:
             return False
-        data = self.ser.read(256)
+        try:
+            data = self.ser.read(256)
+        except Exception as e:
+            self._drop(e)
+            return False
+        if data and self.debug:
+            log(f'<- received  {data.hex(" ").upper()}')
         return bool(data)
 
 
@@ -477,35 +593,77 @@ def main():
     ap.add_argument('--dry-run', action='store_true', help='print frames instead of sending them')
     ap.add_argument('--once', action='store_true', help='send one full update and exit')
     ap.add_argument('--page', type=int, choices=(0, 1), help='switch the screen to page 0 (dark) or 1 (light) at start')
+    ap.add_argument('--debug', action='store_true', help='print every frame sent and every byte received')
+    ap.add_argument('--list-ports', action='store_true', help='list serial ports and exit')
     args = ap.parse_args()
+    if args.list_ports:
+        list_ports()
+        return
 
     cfg_path = args.config if os.path.exists(args.config) else os.path.join(HERE, 'config.example.json')
     cfg = json.load(open(cfg_path))
     addresses = json.load(open(os.path.join(HERE, 'addresses.json')))
-    scr = Screen(args.port or cfg['port'], args.baud or cfg['baud'], args.dry_run, addresses, cfg.get('curve_scale', 'height'))
+    if not args.dry_run and not args.once:
+        single_instance()
+    scr = Screen(args.port or cfg['port'], args.baud or cfg['baud'], args.dry_run, addresses,
+                 cfg.get('curve_scale', 'height'), args.debug)
     src = Demo(cfg) if args.demo else Unraid(cfg)
+    log(f'nasdash started ({"demo" if args.demo else "real"} data, config {os.path.basename(cfg_path)})')
 
-    if args.page is not None:
-        scr.set_page(args.page)
+    def tick(fast_only):
+        try:
+            update(scr, src, cfg, state, fast_only)
+        except Exception:  # a broken sensor must not stop the dashboard
+            msg = traceback.format_exc().strip().splitlines()[-1]
+            if msg != state.get('last_error'):
+                log('update failed:\n' + traceback.format_exc().rstrip())
+                state['last_error'] = msg
+
     state = {}
     src.cpu(), src.network(1)  # prime the counters
     time.sleep(1 if not args.once else 0.2)
-    update(scr, src, cfg, state)
+    was_connected = scr.connected()
+    if was_connected and args.page is not None:
+        scr.set_page(args.page)
+    tick(False)
     if args.once:
         return
-    last_slow = time.time()
+    last_slow = last_full = time.time()
     resend_at = None
     while True:
         time.sleep(cfg['interval_s'])
+        if not scr.connected():
+            was_connected = False
+            continue
+        if not was_connected:  # (re)connected: the screen may have been off, send everything
+            was_connected = True
+            resend_at = time.time()
         if scr.incoming():  # a tap on Light/Dark: the new page needs its graphs again
             resend_at = time.time() + 0.4
         slow = time.time() - last_slow >= cfg['slow_interval_s']
         if slow:
             last_slow = time.time()
-        update(scr, src, cfg, state, fast_only=not slow)
+        tick(not slow)
+        if time.time() - last_full >= cfg.get('full_refresh_s', 60):  # covers a screen that rebooted unnoticed
+            resend_at = resend_at or time.time()
         if resend_at and time.time() >= resend_at:
             resend_at = None
+            last_full = time.time()
             scr.resend_all()
+
+
+def single_instance():
+    """A second copy (e.g. the startup script run twice) would interleave frames: exit instead."""
+    if os.name != 'posix':
+        return
+    import fcntl
+    global _lock
+    _lock = open('/tmp/nasdash.lock', 'w')
+    try:
+        fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        log('nasdash is already running - exiting')
+        sys.exit(1)
 
 
 if __name__ == '__main__':

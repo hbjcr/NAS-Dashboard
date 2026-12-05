@@ -5,6 +5,8 @@
   "baud": 115200,
   "interval_s": 2,
   "slow_interval_s": 10,
+  "_full_refresh_s": "Resend every value this often, so a screen that was switched off and on fills in again.",
+  "full_refresh_s": 60,
 
   "_curve_scale": "How graph points are scaled: 'height' = 0..widget height in pixels, or a number for 0..N. Check on the screen.",
   "curve_scale": "height",
