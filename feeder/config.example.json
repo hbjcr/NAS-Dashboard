@@ -1,42 +1,42 @@
 {
-  "_comment": "Copy to config.json and edit. Values marked TODO need your hardware's names.",
+  "_comment": "Reference only. Nothing here is required: setup writes config.json for you, and every setting left out uses the default shown. \"auto\" = detected. Run `nasdash.py --list-sources` for the exact names on your machine.",
 
-  "port": "/dev/ttyUSB0",
+  "port": "auto",
+  "_port": "Serial port of the screen: \"auto\", \"COM3\" (Windows) or \"/dev/serial/by-id/...\" (Unraid).",
   "baud": 115200,
+
   "interval_s": 2,
   "slow_interval_s": 10,
-  "_full_refresh_s": "Resend every value this often, so a screen that was switched off and on fills in again.",
   "full_refresh_s": 60,
-
-  "_curve_scale": "How graph points are scaled: 'height' = 0..widget height in pixels, or a number for 0..N. Check on the screen.",
   "curve_scale": "height",
   "net_graph_max_mbps": 1000,
   "power_graph_max_w": 200,
   "power_graph_point_s": 26,
 
-  "_bays": "Disk serials (the 'id' Unraid shows) for bays D1..D8, in cage order. Leave empty for an empty bay.",
-  "bays": ["TODO-SERIAL-D1", "", "", "", "", "", "", ""],
+  "bays": "auto",
+  "_bays": "Bays D1..D8. Unraid: disk ids (serials), e.g. [\"WDC_WD80EFZZ_ABC123\", \"\"]. Windows: drives, e.g. [\"C:\\\\\", {\"path\": \"D:\\\\\", \"temp\": \"/nvme/0/temperature/*\"}]. \"\" = empty bay. auto = Unraid's data disks and pools / the PC's fixed drives.",
 
-  "ports": ["eth0", "eth1", "eth2"],
-  "netbird_if": "wt0",
-  "_public_ip": "The public IP comes from this service (plain-text reply), refreshed every public_ip_refresh_s seconds.",
+  "ports": "auto",
+  "_ports": "Up to 3 adapters: \"eth0\" or {\"name\": \"Ethernet 5\", \"label\": \"eth0\"} (label: up to 6 characters on screen). auto = physical adapters, the one with the default route first.",
+  "netbird_if": "auto",
+  "_netbird_if": "auto = any address in NetBird's 100.64.0.0/10 range.",
+
+  "temps": "auto",
+  "_temps": "7 slots: CPU, Chipset, Board, 10GbE, RAM, HBA, HDD max. Each: Unraid {\"chip\": \"coretemp-*\", \"feature\": \"Package id 0\"}, Windows {\"lhm\": \"*/Temperatures/CPU Package\"}, {\"source\": \"hdd_max\"}, or {\"any\": [alternatives]}; add \"warn\"/\"crit\" to change the colour thresholds. Wildcards allowed; the hottest match wins.",
+
   "public_ip_url": "https://api.ipify.org",
   "public_ip_refresh_s": 900,
 
-  "_temps": "The 7 sensors in screen order: CPU, Chipset, Board, 10GbE, RAM, HBA, HDD max. chip/feature come from `sensors -j`.",
-  "temps": [
-    {"chip": "coretemp-isa-*", "feature": "Package id 0", "warn": 80, "crit": 95},
-    {"chip": "pch_*", "feature": "temp1", "warn": 80, "crit": 95},
-    {"chip": "TODO-superio-*", "feature": "TODO", "warn": 60, "crit": 75},
-    {"chip": "TODO-nic-*", "feature": "TODO", "warn": 85, "crit": 100},
-    {"chip": "spd5118-*", "feature": "temp1", "warn": 70, "crit": 85},
-    {"chip": "TODO-hba", "feature": "TODO", "warn": 85, "crit": 100},
-    {"source": "hdd_max", "warn": 45, "crit": 55}
-  ],
-
-  "_power": "Whole server = UPS load (apcaccess); CPU = RAPL; drives = spinning/standby count x these watts; other = whole server - CPU - drives. other_w is used only without a UPS. ups_nominal_w: your UPS's rated watts if apcaccess has no NOMPOWER.",
+  "ups_host": "127.0.0.1",
+  "ups_port": 3551,
   "ups_nominal_w": 0,
-  "power_estimates": {
-    "drive_active_w": 4.0, "drive_standby_w": 0.5, "other_w": 40
-  }
+  "_ups_nominal_w": "Your UPS's rated watts, only if apcupsd doesn't report NOMPOWER.",
+  "ups_from_battery": true,
+
+  "lhm_url": "http://127.0.0.1:8085/data.json",
+  "lhm_cpu_power": ["*/powers/cpu package", "*/powers/package"],
+  "lhm_cpu_clock": ["*/clocks/core #*", "*/clocks/p-core #*"],
+
+  "power_estimates": {"drive_active_w": 4.0, "drive_standby_w": 0.5, "other_w": 40},
+  "_power_estimates": "Watts per spinning / standby drive; other_w is used only when no UPS measures the whole system."
 }

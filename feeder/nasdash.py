@@ -10,6 +10,7 @@ temperatures and CPU watts); simulated data anywhere with --demo.
   py -3 nasdash.py --list-ports                     # which serial ports exist
   (on Windows use "py -3", not "py": plain "py" follows the #! line above and may pick another Python)
   python3 nasdash.py --dry-run --demo --once        # print frames, no screen needed
+  setup-windows.bat / setup-unraid.sh               # one-step setup: installs, detects, starts automatically
 
 Linux (Unraid) needs nothing beyond Python 3: the serial port is driven with termios.
 Windows needs pyserial and psutil (py -3 -m pip install -r requirements.txt).
@@ -132,14 +133,28 @@ class Screen:
             return True
         if time.time() < self.next_try:
             return False
+        port = self.port
+        if port == 'auto':
+            found = serial_candidates()
+            if not found:
+                self.next_try = time.time() + 5
+                if not getattr(self, 'warned', False):
+                    log('no USB serial port found - is the screen plugged in? Retrying every 5 s')
+                    self.warned = True
+                return False
+            port = found[0][0]
+            if len(found) > 1 and not getattr(self, 'warned_multi', False):
+                log('several USB serial ports: ' + ', '.join(p for p, _ in found) + f' - using {port} '
+                    '(set "port" in config.json to choose)')
+                self.warned_multi = True
         try:
-            self.ser = open_serial(self.port, self.baud)
-            log(f'connected to {self.port} at {self.baud} baud')
+            self.ser = open_serial(port, self.baud)
+            log(f'connected to {port} at {self.baud} baud')
             return True
         except Exception as e:
             self.next_try = time.time() + 5
             if not getattr(self, 'warned', False):
-                log(f'cannot open {self.port}: {e} - retrying every 5 s')
+                log(f'cannot open {port}: {e} - retrying every 5 s')
                 self.warned = True
             return False
 
@@ -280,6 +295,116 @@ def fmt_speed(mbps):
     return (f'{g:.1f}'.rstrip('0').rstrip('.') if g < 10 else f'{g:.0f}') + 'G'
 
 
+# ---------------------------------------------------------------- settings and auto-detection
+# Every setting has a default; config.json only needs what you want to change. "auto" = detect it.
+DEFAULTS = {
+    'port': 'auto', 'baud': 115200,
+    'interval_s': 2, 'slow_interval_s': 10, 'full_refresh_s': 60,
+    'curve_scale': 'height', 'net_graph_max_mbps': 1000, 'power_graph_max_w': 200, 'power_graph_point_s': 26,
+    'bays': 'auto', 'ports': 'auto', 'netbird_if': 'auto', 'temps': 'auto',
+    'public_ip_url': 'https://api.ipify.org', 'public_ip_refresh_s': 900,
+    'ups_host': '127.0.0.1', 'ups_port': 3551, 'ups_nominal_w': 0, 'ups_from_battery': True,
+    'lhm_url': 'http://127.0.0.1:8085/data.json',
+    'lhm_cpu_power': ['*/powers/cpu package', '*/powers/package'],
+    'lhm_cpu_clock': ['*/clocks/core #*', '*/clocks/p-core #*'],
+    'power_estimates': {'drive_active_w': 4.0, 'drive_standby_w': 0.5, 'other_w': 40},
+}
+
+# Screen slots: CPU, Chipset, Board, 10GbE, RAM, HBA, HDD max -> warn/crit thresholds
+TEMP_LIMITS = [(80, 95), (80, 95), (60, 75), (85, 100), (70, 85), (85, 100), (45, 55)]
+# "temps": "auto" on Linux: alternatives per slot, from `sensors -j` (chip and feature globs; the hottest match wins)
+AUTO_TEMPS_LINUX = [
+    {'any': [{'chip': 'coretemp-*', 'feature': 'Package id *'}, {'chip': ['k10temp-*', 'zenpower-*'], 'feature': ['Tctl', 'Tdie']}]},
+    {'chip': 'pch_*'},
+    {'any': [{'chip': ['nct*', 'it87*', 'w83*', 'f71*'], 'feature': ['SYSTIN', 'Motherboard', 'System*']}, {'chip': 'acpitz-*'}]},
+    {'chip': ['ixgbe-*', 'i40e-*', 'ice-*', 'mlx*', 'atlantic-*', 'aqc*', 'bnxt*', 'tg3-*', 'r8169*', 'r8125*', 'r8126*']},
+    {'chip': ['spd5118-*', 'jc42-*']},
+    {},  # HBA: LSI/Broadcom HBAs (mpt3sas) expose no temperature sensor to Linux
+    {'source': 'hdd_max'},
+]
+# ... on Windows: LibreHardwareMonitor sensor paths or ids
+AUTO_TEMPS_WINDOWS = [
+    {'lhm': ['*/temperatures/cpu package', '*/temperatures/core (tctl/tdie)', '*/temperatures/core max']},
+    {'lhm': ['*/temperatures/pch*', '*/temperatures/chipset*']},
+    {'lhm': ['*/temperatures/system*', '*/temperatures/motherboard*']},
+    {},  # 10GbE: Windows network adapters don't report temperatures
+    {'lhm': ['*/temperatures/dimm*', '*memory*/temperatures/*']},
+    {},  # HBA
+    {'any': [{'source': 'hdd_max'}, {'lhm': ['/hdd/*/temperature/*', '/nvme/*/temperature/*', '/ssd/*/temperature/*']}]},
+]
+USB_SERIAL_IDS = {0x1A86: 'CH340/CH9102', 0x10C4: 'CP210x', 0x0403: 'FTDI', 0x067B: 'PL2303'}
+VIRTUAL_ADAPTER = re.compile(r'loopback|bluetooth|vethernet|virtual|vmware|vbox|hyper-v|wsl|tailscale|zerotier|wireguard|'
+                             r'netbird|^wt\d|tap|tun|npcap|teredo|isatap|docker|^veth|^br-|^virbr|^lo$', re.I)
+
+
+def load_config(path):
+    cfg = json.loads(json.dumps(DEFAULTS))
+    if path and os.path.exists(path):
+        user = json.load(open(path, encoding='utf-8'))
+        cfg.update({k: v for k, v in user.items() if not k.startswith('_')})
+    return cfg
+
+
+def serial_candidates():
+    """USB serial ports, most likely screen adapter first: [(port, description)]."""
+    found = []
+    if os.name == 'posix':
+        for p in sorted(glob.glob('/dev/serial/by-id/*')):
+            found.append((p, os.path.basename(p)))
+        if not found:
+            found = [(p, '') for p in sorted(glob.glob('/dev/ttyUSB*') + glob.glob('/dev/ttyACM*'))]
+        rank = lambda c: 0 if re.search(r'1a86|10c4|0403|067b|ch34|cp210|ftdi|pl2303|usb.?serial', c[1], re.I) else 1
+    else:
+        try:
+            from serial.tools import list_ports as lp
+        except ImportError:
+            return []
+        for p in lp.comports():
+            if p.vid is not None:  # USB only (skips built-in COM1 and Bluetooth ports)
+                found.append((p.device, f'{p.description} [{USB_SERIAL_IDS.get(p.vid, "%04X:%04X" % (p.vid, p.pid or 0))}]'))
+        rank = lambda c: 0 if any(n in c[1] for n in USB_SERIAL_IDS.values()) else 1
+    return sorted(found, key=rank)
+
+
+def netbird_ip(addrs_by_if, name):
+    """The NetBird address: the configured interface, or any address in NetBird's 100.64.0.0/10 range."""
+    import ipaddress
+    if name and name != 'auto' and addrs_by_if.get(name):
+        return addrs_by_if[name][0]
+    for ifname, addrs in addrs_by_if.items():
+        for a in addrs:
+            try:
+                if ipaddress.ip_address(a) in ipaddress.ip_network('100.64.0.0/10'):
+                    return a
+            except ValueError:
+                pass
+    return '-'
+
+
+def linux_temp(data, spec):
+    """Hottest `temp*_input` in `sensors -j` output whose chip and feature match the spec's globs."""
+    chips = spec.get('chip') or []
+    feats = spec.get('feature') or ['*']
+    chips, feats = ([chips] if isinstance(chips, str) else chips), ([feats] if isinstance(feats, str) else feats)
+    vals = []
+    for chip, features in data.items():
+        if not any(fnmatch.fnmatch(chip, c) for c in chips):
+            continue
+        for feat, readings in features.items():
+            if isinstance(readings, dict) and any(fnmatch.fnmatch(feat, f) for f in feats):
+                vals += [v for k, v in readings.items() if k.startswith('temp') and k.endswith('_input') and 0 < v < 150]
+    return max(vals) if vals else None
+
+
+def temp_specs(cfg, auto):
+    specs = auto if cfg.get('temps') == 'auto' else cfg.get('temps', [])
+    out = []
+    for i, s in enumerate(specs):
+        warn, crit = TEMP_LIMITS[i] if i < len(TEMP_LIMITS) else (80, 95)
+        out.append(dict({'warn': warn, 'crit': crit}, **s))
+    return out
+
+
 def port_entries(cfg):
     """`ports` entries are an interface name, or {"name": <interface>, "label": <text on screen, max 6 chars>}."""
     out = []
@@ -375,6 +500,30 @@ class Source:
                 self.pub_at = now - self.cfg.get('public_ip_refresh_s', 900) + 60  # offline: retry in a minute
         return getattr(self, 'pub', '-')
 
+    def port_list(self):
+        """[(interface, label)] from config, or detected ("auto"; re-checked every minute)."""
+        if self.cfg.get('ports') != 'auto':
+            return port_entries(self.cfg)
+        if time.time() - getattr(self, 'ports_at', 0) > 60 or not getattr(self, 'ports_auto', None):
+            self.ports_at, self.ports_auto = time.time(), self.detect_ports()
+        return self.ports_auto
+
+    def temps(self, bays):
+        return [{'v': self.temp_value(spec, bays), 'warn': spec['warn'], 'crit': spec['crit']}
+                for spec in temp_specs(self.cfg, self.AUTO_TEMPS)]
+
+    def temp_value(self, spec, bays):
+        if 'any' in spec:  # alternatives: the first one that has a reading
+            for alt in spec['any']:
+                v = self.temp_value(alt, bays)
+                if v is not None:
+                    return v
+            return None
+        if spec.get('source') == 'hdd_max':
+            t = [b['temp'] for b in bays if b and b.get('temp') is not None]
+            return max(t) if t else None
+        return self.sensor_value(spec)
+
     def ups_raw(self):
         """apcupsd status as a dict, or {} without apcupsd."""
         try:
@@ -410,6 +559,7 @@ class Source:
 # ---------------------------------------------------------------- real data: Unraid / Linux
 class Unraid(Source):
     """Linux, standard library only: /proc, /sys, Unraid's disks.ini, `sensors -j`, apcupsd."""
+    AUTO_TEMPS = AUTO_TEMPS_LINUX
 
     def __init__(self, cfg):
         super().__init__(cfg)
@@ -467,8 +617,11 @@ class Unraid(Source):
                 k, v = line.split('=', 1)
                 cur[k.strip()] = v.strip().strip('"')
         by_serial = {d.get('id', ''): d for d in ini.values() if d.get('id')}
+        order = self.cfg.get('bays', [])
+        if order == 'auto':  # data disks, then pools, in Unraid's order (parity has no usage to show)
+            order = [d['id'] for d in ini.values() if d.get('id') and d.get('type', '') not in ('Parity', 'Flash')][:8]
         bays = []
-        for serial in self.cfg.get('bays', []):
+        for serial in order:
             d = by_serial.get(serial) if serial else None
             if not d:
                 bays.append(None)
@@ -489,7 +642,7 @@ class Unraid(Source):
             f = data.split()
             cur[name.strip()] = (int(f[0]), int(f[8]))
         ports = []
-        for name, label in port_entries(self.cfg):
+        for name, label in self.port_list():
             rx0, tx0 = (self.prev_net or {}).get(name, cur.get(name, (0, 0)))
             rx1, tx1 = cur.get(name, (0, 0))
             up = read(f'/sys/class/net/{name}/carrier', '0').strip() == '1'
@@ -499,37 +652,32 @@ class Unraid(Source):
         self.prev_net = cur
         return ports
 
+    def detect_ports(self):
+        """Physical interfaces (they have a device behind them), in name order: eth0, eth1, ..."""
+        names = [n for n in os.listdir('/sys/class/net') if os.path.exists(f'/sys/class/net/{n}/device')
+                 and not VIRTUAL_ADAPTER.search(n)] if os.path.isdir('/sys/class/net') else []
+        names.sort(key=lambda n: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', n)])
+        return [(n, n[:6]) for n in names[:3]]
+
     def addressing(self):
         route = run(['ip', '-4', 'route', 'show', 'default'])
         dev = re.search(r'dev (\S+)', route)
         ip = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', dev[1]]) if dev else '')
-        nb = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', self.cfg.get('netbird_if', 'wt0')]))
-        return {'ip': ip[1] if ip else lan_ip(), 'public': self.public_ip(), 'netbird': nb[1] if nb else '-'}
+        addrs = collections.defaultdict(list)
+        for ifname, addr in re.findall(r'^\d+:\s+(\S+)\s+inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr']), re.M):
+            addrs[ifname].append(addr)
+        return {'ip': ip[1] if ip else lan_ip(), 'public': self.public_ip(),
+                'netbird': netbird_ip(addrs, self.cfg.get('netbird_if', 'auto'))}
 
     def temps(self, bays):
         try:
-            data = json.loads(run(['sensors', '-j']) or '{}')
+            self.sensors = json.loads(run(['sensors', '-j']) or '{}')
         except ValueError:
-            data = {}
-        out = []
-        for spec in self.cfg.get('temps', []):
-            v = None
-            if spec.get('source') == 'hdd_max':
-                t = [b['temp'] for b in bays if b and b['temp'] is not None]
-                v = max(t) if t else None
-            elif spec.get('chip'):
-                for chip, feats in data.items():
-                    if not fnmatch.fnmatch(chip, spec["chip"]):
-                        continue
-                    feat = feats.get(spec.get('feature', ''), {})
-                    for k, val in feat.items() if isinstance(feat, dict) else []:
-                        if k.endswith('_input'):
-                            v = val
-                            break
-                    if v is not None:
-                        break
-            out.append({'v': v, 'warn': spec.get('warn', 80), 'crit': spec.get('crit', 95)})
-        return out
+            self.sensors = {}
+        return super().temps(bays)
+
+    def sensor_value(self, spec):
+        return linux_temp(self.sensors, spec) if spec.get('chip') else None
 
     def power(self, dt, bays):
         rapl = read('/sys/class/powercap/intel-rapl:0/energy_uj', '').strip()
@@ -588,6 +736,7 @@ class Unraid(Source):
 class Windows(Source):
     """Windows: psutil for CPU, memory, drives, network and uptime; LibreHardwareMonitor's web server for
     temperatures, CPU watts and clocks; apcupsd (NIS) or a USB UPS that Windows shows as a battery."""
+    AUTO_TEMPS = AUTO_TEMPS_WINDOWS
 
     def __init__(self, cfg):
         super().__init__(cfg)
@@ -664,8 +813,11 @@ class Windows(Source):
 
     def disks(self):
         """`bays`: a drive or folder per bay ("C:\\\\", "D:\\\\"), or {"path": ..., "temp": <LHM pattern>}."""
+        order = self.cfg.get('bays', [])
+        if order == 'auto':  # fixed drives (not USB sticks or DVD drives), in letter order
+            order = [d.mountpoint for d in self.ps.disk_partitions() if 'fixed' in d.opts or os.name != 'nt'][:8]
         bays = []
-        for b in self.cfg.get('bays', []):
+        for b in order:
             spec = b if isinstance(b, dict) else {'path': b}
             if not spec.get('path'):
                 bays.append(None)
@@ -683,7 +835,7 @@ class Windows(Source):
         io = self.ps.net_io_counters(pernic=True)
         stats = self.ps.net_if_stats()
         ports = []
-        for name, label in port_entries(self.cfg):
+        for name, label in self.port_list():
             c = io.get(name)
             cur = (c.bytes_recv, c.bytes_sent) if c else (0, 0)
             rx0, tx0 = (self.prev_net or {}).get(name, cur)
@@ -694,24 +846,32 @@ class Windows(Source):
         self.prev_net = {n: (c.bytes_recv, c.bytes_sent) for n, c in io.items()}
         return ports
 
-    def addressing(self):
+    def ipv4(self):
         import socket
-        nb = [a.address for a in self.ps.net_if_addrs().get(self.cfg.get('netbird_if', 'wt0'), []) if a.family == socket.AF_INET]
-        return {'ip': lan_ip(), 'public': self.public_ip(), 'netbird': nb[0] if nb else '-'}
+        return {n: [a.address for a in al if a.family == socket.AF_INET] for n, al in self.ps.net_if_addrs().items()}
 
-    def temps(self, bays):
-        """`temps` entries: {"lhm": <pattern or list>} (the hottest match is shown) or {"source": "hdd_max"}."""
-        out = []
-        for spec in self.cfg.get('temps', []):
-            v = None
-            if spec.get('source') == 'hdd_max':
-                t = [b['temp'] for b in bays if b and b['temp'] is not None]
-                v = max(t) if t else None
-            elif spec.get('lhm'):
-                t = self.lhm_match(spec['lhm'])
-                v = max(t) if t else None
-            out.append({'v': v, 'warn': spec.get('warn', 80), 'crit': spec.get('crit', 95)})
+    def detect_ports(self):
+        """Real adapters (no virtual, VPN or Bluetooth ones): the one with the default route first, then other
+        connected ones, then disconnected ones. Labels: eth0, eth1, ... and wifi."""
+        stats, addrs, lan = self.ps.net_if_stats(), self.ipv4(), lan_ip()
+        real = [n for n in stats if not VIRTUAL_ADAPTER.search(n)]
+        real.sort(key=lambda n: (lan not in addrs.get(n, []), not stats[n].isup, n))
+        out, eth = [], 0
+        for n in real[:3]:
+            if re.search(r'wi-?fi|wlan|wireless', n, re.I):
+                out.append((n, 'wifi'))
+            else:
+                out.append((n, f'eth{eth}'))
+                eth += 1
         return out
+
+    def addressing(self):
+        return {'ip': lan_ip(), 'public': self.public_ip(),
+                'netbird': netbird_ip(self.ipv4(), self.cfg.get('netbird_if', 'auto'))}
+
+    def sensor_value(self, spec):
+        t = self.lhm_match(spec['lhm']) if spec.get('lhm') else []
+        return max(t) if t else None
 
     def power(self, dt, bays):
         w = self.lhm_match(self.cfg.get('lhm_cpu_power', ['*/powers/cpu package', '*/powers/package']))
@@ -847,8 +1007,9 @@ def update(scr, src, cfg, state, fast_only=False):
     scr.curve_point('net_hist_download', min(100, down / scale * 100))
     scr.curve_point('net_hist_upload', min(100, up / scale * 100))
     tot = down + up
-    for i, p in enumerate(ports[:3], 1):
-        scr.word(f'port{i}_dot', 1 if p['up'] else 0)
+    blank = {'name': '', 'up': None, 'speed': '', 'down': 0, 'upl': 0}
+    for i, p in enumerate((ports + [blank] * 3)[:3], 1):  # rows without an adapter are cleared
+        scr.word(f'port{i}_dot', 4 if p['up'] is None else 1 if p['up'] else 0)
         scr.text(f'port{i}_name', p['name'], 6)
         scr.text(f'port{i}_speed', p['speed'], 4)
         scr.word(f'port{i}_down', min(9999, p['down']))
@@ -923,6 +1084,9 @@ def main():
     ap.add_argument('--page', type=int, choices=(0, 1), help='switch the screen to page 0 (dark) or 1 (light) at start')
     ap.add_argument('--debug', action='store_true', help='print every frame sent and every byte received')
     ap.add_argument('--list-ports', action='store_true', help='list serial ports and exit')
+    ap.add_argument('--setup', action='store_true',
+                    help='install what is missing, detect the hardware, write config.json, start automatically')
+    ap.add_argument('--uninstall', action='store_true', help='undo --setup (stop the feeder, remove the autostart)')
     ap.add_argument('--list-sources', action='store_true',
                     help='show the adapter, drive and sensor names to put in config.json, and exit')
     ap.add_argument('--log', help='append messages to this file instead of the console (for a background task)')
@@ -935,9 +1099,11 @@ def main():
         list_ports()
         return
 
-    example = 'config.windows.example.json' if os.name == 'nt' else 'config.example.json'
-    cfg_path = args.config if os.path.exists(args.config) else os.path.join(HERE, example)
-    cfg = json.load(open(cfg_path))
+    if args.setup or args.uninstall:
+        import nasdash_setup
+        sys.exit(nasdash_setup.main(args.config, uninstall=args.uninstall))
+    cfg_path = args.config
+    cfg = load_config(cfg_path)
     addresses = json.load(open(os.path.join(HERE, 'addresses.json')))
     src = Demo(cfg) if args.demo else Windows(cfg) if os.name == 'nt' else Unraid(cfg)
     if args.list_sources:
@@ -954,7 +1120,8 @@ def main():
         single_instance()
     scr = Screen(args.port or cfg['port'], args.baud or cfg['baud'], args.dry_run, addresses,
                  cfg.get('curve_scale', 'height'), args.debug)
-    log(f'nasdash started ({"demo" if args.demo else "real " + type(src).__name__} data, config {os.path.basename(cfg_path)})')
+    log(f'nasdash started ({"demo" if args.demo else "real " + type(src).__name__} data, '
+        f'{"config.json" if os.path.exists(cfg_path) else "no config.json: everything auto-detected"})')
 
     def tick(fast_only):
         try:

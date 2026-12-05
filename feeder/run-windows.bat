@@ -1,6 +1,6 @@
 @echo off
 rem Windows, real data from this PC.
-rem   run-windows.bat                  port from config.json (COM3 in the example)
+rem   run-windows.bat                  finds the screen by itself (or uses "port" from config.json)
 rem   run-windows.bat COM5             another port
 rem   run-windows.bat --debug          also print every frame sent and byte received
 rem   run-windows.bat list             list the serial ports

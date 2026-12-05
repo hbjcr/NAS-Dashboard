@@ -1,17 +1,13 @@
 #!/bin/bash
-# Unraid: starts the dashboard feeder in the background.
-# Use it as a User Scripts script with the schedule "At Startup of Array" (and run it by hand after updates).
-# Expects the feeder folder at /mnt/user/appdata/nasdash (change DIR if you put it elsewhere).
-DIR=/mnt/user/appdata/nasdash
+# Unraid: starts the dashboard feeder in the background (setup-unraid.sh runs this at every boot).
+# Run it by hand to restart the feeder, e.g. after changing config.json.
+DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG=/var/log/nasdash.log
 
-if ! command -v python3 >/dev/null; then
-    echo "python3 not found: install the 'Python 3 for UNRAID' plugin from Community Apps" | tee -a "$LOG"
-    exit 1
-fi
+pkill -f "$DIR/nasdash.py" && sleep 1   # restart cleanly if it's already running
 
-# Restart cleanly if it's already running (e.g. after copying a new version).
-pkill -f "$DIR/nasdash.py" && sleep 1
-
-nohup python3 "$DIR/nasdash.py" >> "$LOG" 2>&1 &
-echo "nasdash started (pid $!), log: $LOG"
+nohup bash -c "
+  for i in \$(seq 1 120); do command -v python3 >/dev/null && break; sleep 2; done   # plugins may still be installing
+  exec python3 '$DIR/nasdash.py' --config '$DIR/config.json'
+" >> "$LOG" 2>&1 &
+echo "nasdash started (log: $LOG)"

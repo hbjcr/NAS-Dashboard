@@ -1,78 +1,65 @@
 # NAS Dashboard feeder
 
-`nasdash.py` reads live stats and sends them to the 960 × 320 screen over its serial port. Every value goes to the widget address in `addresses.json` (the same map as `docs/ADDRESS_MAP.md`); values that didn't change aren't resent.
+`nasdash.py` reads live stats and sends them to the 960 × 320 screen over its serial port. It runs on **Unraid** (or other Linux) and **Windows**, picks the right data source by itself, and detects the hardware. No configuration is needed.
 
-It picks its data source by platform:
+## Setup: one step
 
-| Platform | Data | Needs |
+### Windows
+
+Double-click **`setup-windows.bat`** and allow the administrator prompt. It:
+
+1. Installs the Python packages it needs (`pyserial`, `psutil`) into your Python. Install Python from python.org first, with *Add python.exe to PATH* ticked.
+2. Installs the **PawnIO** driver, which LibreHardwareMonitor needs to read CPU and motherboard sensors.
+3. Downloads **LibreHardwareMonitor** to `C:\Program Files\LibreHardwareMonitor`, unless it's already there or running. It turns on its local web server (127.0.0.1:8085) and sets it to start minimized at every sign-in, elevated and without a UAC prompt.
+4. Finds the screen's COM port. It sends a harmless frame to each USB serial port, and the one that answers is the screen. It also detects your network adapters, drives, temperature sensors and UPS, prints what it found and writes `config.json`.
+5. Creates the **NAS Dashboard** sign-in task (no window; log in `nasdash.log`) and starts it.
+
+Run it again any time, e.g. after changing hardware. Settings you put in `config.json` yourself are kept. `uninstall-windows.bat` stops the dashboard and removes both tasks; LibreHardwareMonitor and PawnIO stay installed (remove them in *Settings → Apps*).
+
+### Unraid
+
+In the Unraid terminal:
+
+```bash
+curl -sL https://github.com/hbjcr/NAS-Dashboard/archive/refs/heads/main.tar.gz | tar xz -C /tmp
+bash /tmp/NAS-Dashboard-main/feeder/setup-unraid.sh
+```
+
+It:
+
+1. Installs the **Python 3 for UNRAID** plugin if `python3` is missing. Nothing else is needed: the feeder uses only Python's standard library on Linux, so there's nothing to reinstall after a reboot.
+2. Copies the feeder to the flash drive (`/boot/config/nasdash`), so it survives reboots.
+3. Detects the screen's serial port, network interfaces, array disks and pools, `sensors` temperatures, RAPL and the UPS, prints what it found and writes `config.json`.
+4. Adds the feeder to `/boot/config/go` so it starts at every boot, and starts it now. The log is `/var/log/nasdash.log`.
+
+Run it again any time; your `config.json` settings are kept. `bash /boot/config/nasdash/setup-unraid.sh uninstall` removes everything. After editing `config.json`, restart with `bash /boot/config/nasdash/unraid-start.sh`.
+
+## What it detects
+
+Everything set to `"auto"`, or left out of `config.json`, is detected. Detection keeps running, so a screen plugged in later, or disks that appear once the array starts, are picked up by themselves.
+
+| Setting | Unraid | Windows |
 |---|---|---|
-| **Unraid** (or other Linux) | `/proc`, `/sys`, Unraid's `disks.ini`, `sensors -j`, RAPL, apcupsd | Python 3 only (standard library) |
-| **Windows** | psutil (CPU, memory, drives, network, uptime), LibreHardwareMonitor (temperatures, CPU watts, clocks), apcupsd or a USB UPS | Python 3, pyserial and psutil (`requirements.txt`) |
-| any, `--demo` | simulated values, to test the screen | as above |
+| Serial port | the USB serial adapter that answers (CH340, CP210x, FTDI, PL2303 first) | same |
+| Network rows (3) | physical interfaces: eth0, eth1, … | real adapters, the one with the default route first, labelled eth0, eth1, wifi. Virtual, VPN, Bluetooth and loopback adapters are skipped |
+| Disk bays (8) | data disks, then pools, in Unraid's order (parity has no usage to show) | fixed drives (C:, D:, …) |
+| Temperatures (7) | `sensors -j`: CPU package (Intel/AMD), PCH, board (Super I/O or ACPI), NIC, DIMMs; HDD max from Unraid | LibreHardwareMonitor: CPU package, PCH, board, DIMMs; HDD max from the drives |
+| CPU watts | RAPL | LibreHardwareMonitor |
+| NetBird IP | any address in 100.64.0.0/10 | same |
+| UPS | apcupsd (port 3551, else `apcaccess`) | apcupsd for Windows, else a USB UPS that Windows shows as a battery |
 
-Useful options: `--list-ports` (serial ports), `--list-sources` (adapter, drive and sensor names for `config.json`), `--dry-run --once` (print the frames for one update, no screen needed), `--debug` (print every frame sent and every byte received), `--log FILE`, `--page 0|1`.
+Slots without a matching sensor show 0. For example, LSI/Broadcom HBAs and most PC network adapters have no temperature sensor. To point a slot at something else, set it in `config.json`; `config.example.json` lists every setting with its default, and `--list-sources` shows the exact names on your machine.
 
----
+## Running it by hand
 
-## Windows
+| | Windows | Unraid |
+|---|---|---|
+| real data, in the console | `run-windows.bat` | `python3 nasdash.py` |
+| simulated data (tests the screen) | `demo-windows.bat` | `python3 nasdash.py --demo` |
+| what it can see | `run-windows.bat sources` | `python3 nasdash.py --list-sources` |
+| serial ports | `run-windows.bat list` | `python3 nasdash.py --list-ports` |
 
-### 1. Install
-
-1. Install Python from python.org and tick *Add python.exe to PATH*.
-2. The batch files install `pyserial` and `psutil` into that Python on first use. To do it by hand: `py -3 -m pip install -r requirements.txt`. Always start the script with `py -3`, not plain `py`: plain `py` follows the script's `#!` line and can start a different Python (often the Microsoft Store one) that doesn't have the packages.
-3. **For temperatures, CPU watts and real CPU clocks:** install [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) and run it as administrator. Turn on **Options → Remote Web Server → Run** (port 8085) and, to keep it running, *Options → Start Minimized* and *Run On Windows Startup*. Without it, those values show 0 and everything else still works.
-4. **UPS (optional):** with [apcupsd for Windows](http://www.apcupsd.org/), the feeder reads status and load watts from its network server on port 3551. A UPS connected by USB that Windows shows as a battery gives charge, runtime and on-line/on-battery status, but not watts.
-
-### 2. Test with demo data
-
-```bat
-cd <repo>\feeder
-demo-windows.bat            :: COM3 by default (from config.windows.example.json)
-demo-windows.bat COM5       :: another port
-demo-windows.bat --debug    :: also prints every frame sent and every byte the screen sends back
-run-windows.bat list        :: which COM ports exist
-```
-
-Tapping Light/Dark with `--debug` should print a `<- received` line.
-
-### 3. Configure
-
-Copy `config.windows.example.json` to `config.json`, then run `run-windows.bat sources`. It lists your network adapters, drives, LibreHardwareMonitor sensors and UPS, with the exact names to use:
-
-- `port`: the screen's COM port.
-- `ports`: network adapters in screen order, e.g. `{"name": "Ethernet", "label": "eth0"}`. The label is what the screen shows, up to 6 characters.
-- `bays`: a drive letter per bay D1–D8 (`"C:\\"`), or `{"path": "D:\\", "temp": "<sensor pattern>"}` to also show that drive's temperature. `""` = empty bay.
-- `temps`: the 7 screen slots (CPU, Chipset, Board, 10GbE, RAM, HBA, HDD max). Each `lhm` pattern matches a sensor path like `Intel Core i5-12600K/Temperatures/CPU Package`, or its id like `/intelcpu/0/temperature/0`. `*` is a wildcard, and the hottest match is shown. `hdd_max` = the hottest bay. On a PC, point slots at whatever you have, such as the GPU or VRM, or leave them unmatched (0).
-- `lhm_cpu_power`, `lhm_cpu_clock`: patterns for CPU package watts and core clocks. The defaults cover Intel and AMD.
-
-### 4. Run with real data
-
-```bat
-run-windows.bat             :: real data from this PC, in a console window
-```
-
-### 5. Start automatically
-
-`install-windows-task.bat` creates a *NAS Dashboard* task that starts the feeder, without a window, every time you sign in. It starts it right away too. Messages go to `nasdash.log` in this folder. `remove-windows-task.bat` stops and removes it.
-
----
-
-## Unraid
-
-1. **Python:** install the **Python 3 for UNRAID** plugin from Community Apps (NerdTools is deprecated on Unraid 7). Nothing else: no pip packages, so nothing to reinstall after a reboot.
-2. **Copy the feeder folder** to `/mnt/user/appdata/nasdash` (for example through the `appdata` share).
-3. **Serial port:** plug in the adapter and run `python3 /mnt/user/appdata/nasdash/nasdash.py --list-ports`. Use the `/dev/serial/by-id/...` path it shows; unlike `/dev/ttyUSB0`, it stays the same across reboots.
-4. **Config:** copy `config.example.json` to `config.json` and run `python3 nasdash.py --list-sources`. It lists your interfaces, the disk ids from Unraid, every `sensors` temperature and the UPS. Fill in:
-   - `port`: the path from step 3.
-   - `bays`: the disk id (serial) of the drive in each bay D1–D8, in cage order. Empty string = empty bay.
-   - `ports`: interface names in screen order (`"eth0"`, or `{"name": "bond0", "label": "lan"}`).
-   - `temps`: chip (wildcards allowed) and feature for each of the 7 slots. `hdd_max` uses Unraid's drive temperatures.
-   - `power_estimates`: watts per spinning and per standby drive. `other_w` is used only without a UPS.
-   - `ups_nominal_w`: only if apcupsd doesn't report `NOMPOWER`.
-5. **Try it:** `python3 nasdash.py --dry-run --once` prints what it would send. Any value showing 0 points to a config entry to fix.
-6. **Start at boot:** in the *User Scripts* plugin, add a script with the contents of `unraid-start.sh` and set its schedule to **At Startup of Array**. Run the same script by hand to start it now, or to restart after updating the files. The log is `/var/log/nasdash.log`; stop it with `pkill -f nasdash.py`.
-
----
+Other options: `--debug` (print every frame sent and every byte received), `--dry-run --once` (print the frames for one update, no screen needed), `--port`, `--baud`, `--page 0|1`, `--log FILE`. On Windows start the script with `py -3`, not plain `py`: plain `py` follows the script's `#!` line and can start a different Python that doesn't have the packages. The `.bat` files take care of this.
 
 ## Where each value comes from
 
@@ -80,23 +67,20 @@ run-windows.bat             :: real data from this PC, in a console window
 |---|---|---|
 | Status bar | `/etc/unraid-version`, `/proc/uptime` | Windows version and edition, boot time |
 | CPU, cores, clock | `/proc/stat`, `/proc/cpuinfo` | psutil; real clocks from LibreHardwareMonitor (Windows itself only reports the base clock) |
-| Disks | `disks.ini`: usage, health, temperature, spin state | psutil usage per drive letter; temperature from LibreHardwareMonitor; health always green |
+| Disks | `disks.ini`: usage, health, temperature, spin state | psutil usage; temperature from LibreHardwareMonitor if set per bay; health always green |
 | Memory | `/proc/meminfo`, ZFS ARC | psutil: in use, standby cache, free (no ZFS) |
 | Network | `/proc/net/dev`, `/sys/class/net` | psutil counters, link state and speed |
-| IPs | `ip` (LAN, NetBird `wt0`), public IP from `api.ipify.org` | the default-route address, NetBird adapter, public IP from `api.ipify.org` |
+| IPs | default-route address, NetBird, public IP from `api.ipify.org` every 15 min | same |
 | Temps | `sensors -j` | LibreHardwareMonitor |
-| Power | UPS (apcupsd) whole system; CPU from RAPL; drives = spinning/standby × watts; other = the rest | UPS (apcupsd) whole system; CPU package from LibreHardwareMonitor; drives = count × watts; other = the rest |
-| UPS | apcupsd (network server, else `apcaccess`) | apcupsd for Windows, else a USB UPS seen as a battery |
+| Power | UPS whole system; CPU from RAPL; drives = spinning/standby × watts (~ estimate); other = the rest | UPS whole system; CPU from LibreHardwareMonitor; drives = count × watts; other = the rest |
 
 ## How it behaves
 
-- Every 2 s: CPU, cores, network, clock, and one point on each 5-minute graph.
-- Every 10 s: memory, disks, temperatures, power/UPS, version/uptime, IP addresses. The public IP is checked every 15 min.
-- Power graph: one point every 26 s (1 hour across the graph).
-- **Light/Dark button:** the screen clears the graphs when it changes page. It also sends its key code to the serial port, so when the script receives anything it resends every value and the stored graph history.
+- Every 2 s: CPU, cores, network, clock, and one point on each 5-minute graph. Every 10 s: memory, disks, temperatures, power/UPS, version/uptime, IP addresses.
+- **Light/Dark button:** the screen clears the graphs when it changes page and sends its key code to the serial port. When the script receives anything, it resends every value and the stored graph history.
 - **Unattended running:**
-  - Every 60 s (`full_refresh_s`) it resends everything, so a screen that was power-cycled fills in again by itself.
-  - If the adapter is unplugged it keeps retrying every 5 s and resends everything once the adapter is back.
+  - Every 60 s it resends everything, so a screen that was power-cycled fills in again by itself.
+  - If the adapter is unplugged it keeps retrying every 5 s.
   - A failing sensor is logged once and doesn't stop the other values.
   - A second copy refuses to start.
 
