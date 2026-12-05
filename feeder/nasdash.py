@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """NAS Dashboard feeder: reads live stats and sends them to the 960x320 UART screen.
 
-Runs on the Unraid server (real data) or anywhere with --demo (simulated data).
+Real data on Unraid/Linux (standard library only) and on Windows (psutil, plus LibreHardwareMonitor for
+temperatures and CPU watts); simulated data anywhere with --demo.
 
   python3 nasdash.py --port /dev/ttyUSB0            # Unraid, real stats
   py -3 nasdash.py --port COM3 --demo               # Windows test with fake data
@@ -11,7 +12,7 @@ Runs on the Unraid server (real data) or anywhere with --demo (simulated data).
   python3 nasdash.py --dry-run --demo --once        # print frames, no screen needed
 
 Linux (Unraid) needs nothing beyond Python 3: the serial port is driven with termios.
-Windows needs pyserial (py -m pip install pyserial).
+Windows needs pyserial and psutil (py -3 -m pip install -r requirements.txt).
 Frame format: 5A A5 | len | 10 | addr(2) | data | CRC-16/Modbus (low byte first).
 """
 import argparse, collections, fnmatch, glob, json, math, os, random, re, subprocess, sys, time, traceback, urllib.request
@@ -274,10 +275,139 @@ def fmt_speed(mbps):
     return f'{mbps / 1000:g}G' if mbps >= 1000 else f'{mbps}M'
 
 
-# ---------------------------------------------------------------- real data (Unraid / Linux)
-class Unraid:
+def port_entries(cfg):
+    """`ports` entries are an interface name, or {"name": <interface>, "label": <text on screen, max 6 chars>}."""
+    out = []
+    for p in cfg.get('ports', []):
+        if isinstance(p, dict):
+            out.append((p.get('name', ''), p.get('label') or p.get('name', '')))
+        else:
+            out.append((p, p))
+    return out
+
+
+def parse_kv(text):
+    """'KEY  : value' lines (apcupsd status) -> dict."""
+    out = {}
+    for line in text.splitlines():
+        if ':' in line:
+            k, v = line.split(':', 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def num(text, default=0.0):
+    """First number in a string, in either notation: '4300.0 MHz', '4300,0 MHz', '4,300.0', '4.300,0'."""
+    m = re.search(r'-?\d[\d.,]*', str(text or ''))
+    if not m:
+        return default
+    t = m[0].rstrip('.,')
+    if '.' in t and ',' in t:  # both: the last one is the decimal mark
+        dec = '.' if t.rfind('.') > t.rfind(',') else ','
+        t = t.replace(',' if dec == '.' else '.', '').replace(',', '.')
+    elif t.count(',') == 1:
+        t = t.replace(',', '.')
+    elif t.count(',') > 1 or t.count('.') > 1:  # only thousands separators
+        t = t.replace(',', '').replace('.', '')
+    try:
+        return float(t)
+    except ValueError:
+        return default
+
+
+def apc_nis(host, port, timeout=2):
+    """apcupsd's network information server (what apcaccess uses): works on Linux and Windows alike."""
+    import socket
+
+    def recv(s, n):
+        buf = b''
+        while len(buf) < n:
+            chunk = s.recv(n - len(buf))
+            if not chunk:
+                raise OSError('apcupsd closed the connection')
+            buf += chunk
+        return buf
+
+    with socket.create_connection((host, port), timeout) as s:
+        s.sendall(b'\x00\x06status')
+        lines = []
+        while True:
+            n = int.from_bytes(recv(s, 2), 'big')
+            if n == 0:
+                break
+            lines.append(recv(s, n).decode('ascii', 'replace'))
+    return parse_kv(''.join(lines))
+
+
+def lan_ip():
+    """The address of the interface that holds the default route (no packet is sent)."""
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(('192.0.2.1', 9))
+            return s.getsockname()[0]
+    except OSError:
+        return '-'
+
+
+class Source:
+    """What the real data sources share: public IP, UPS, and splitting the power total."""
+
     def __init__(self, cfg):
         self.cfg = cfg
+
+    def public_ip(self):
+        """Asks an outside service (public_ip_url) for the address the internet sees; at most every 15 min."""
+        now = time.time()
+        if now - getattr(self, 'pub_at', 0) >= self.cfg.get('public_ip_refresh_s', 900):
+            self.pub_at = now
+            try:
+                with urllib.request.urlopen(self.cfg.get('public_ip_url', 'https://api.ipify.org'), timeout=3) as r:
+                    ip = r.read(64).decode().strip()
+                if re.fullmatch(r'\d{1,3}(\.\d{1,3}){3}', ip):
+                    self.pub = ip
+            except Exception:
+                self.pub_at = now - self.cfg.get('public_ip_refresh_s', 900) + 60  # offline: retry in a minute
+        return getattr(self, 'pub', '-')
+
+    def ups_raw(self):
+        """apcupsd status as a dict, or {} without apcupsd."""
+        try:
+            return apc_nis(self.cfg.get('ups_host', '127.0.0.1'), int(self.cfg.get('ups_port', 3551)))
+        except (OSError, ValueError):
+            return {}
+
+    def ups(self):
+        """{'state', 'icon', 'batt', 'runtime', 'watts'} or None. watts = measured whole-system load, if known."""
+        u = self.ups_raw()
+        if not u:
+            return None
+        status = u.get('STATUS', '')
+        watts = None
+        nom = num(u.get('NOMPOWER')) or float(self.cfg.get('ups_nominal_w', 0) or 0)
+        if u.get('LOADPCT') and nom:
+            watts = num(u['LOADPCT']) / 100 * nom
+        return {'state': 'on line' if 'ONLINE' in status else 'on battery' if 'ONBATT' in status else status.lower()[:11],
+                'icon': 1 if 'ONLINE' in status else 3 if 'LOWBATT' in status else 2,
+                'batt': num(u.get('BCHARGE')), 'runtime': num(u.get('TIMELEFT')), 'watts': watts}
+
+    def split_power(self, cpu_w, bays, ups):
+        """CPU (measured), drives (spinning/standby count x configured watts), other = whole system - both."""
+        est = self.cfg.get('power_estimates', {})
+        drives = sum(est.get('drive_standby_w', 0.5) if b.get('spundown') else est.get('drive_active_w', 4.0)
+                     for b in bays if b)
+        total = ups['watts'] if ups and ups.get('watts') is not None else None
+        if total is None:  # nothing measures the whole system: use the configured guess for the rest
+            total = cpu_w + drives + est.get('other_w', 40)
+        return {'total': total, 'parts': [cpu_w, drives, max(0, total - cpu_w - drives)], 'ups': ups}
+
+
+# ---------------------------------------------------------------- real data: Unraid / Linux
+class Unraid(Source):
+    """Linux, standard library only: /proc, /sys, Unraid's disks.ini, `sensors -j`, apcupsd."""
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
         self.prev_cpu = None
         self.prev_net = None
         self.prev_rapl = None
@@ -354,36 +484,22 @@ class Unraid:
             f = data.split()
             cur[name.strip()] = (int(f[0]), int(f[8]))
         ports = []
-        for name in self.cfg.get('ports', []):
+        for name, label in port_entries(self.cfg):
             rx0, tx0 = (self.prev_net or {}).get(name, cur.get(name, (0, 0)))
             rx1, tx1 = cur.get(name, (0, 0))
             up = read(f'/sys/class/net/{name}/carrier', '0').strip() == '1'
             speed = read(f'/sys/class/net/{name}/speed', '-1').strip()
-            ports.append({'name': name, 'up': up, 'speed': fmt_speed(int(speed)) if speed.lstrip('-').isdigit() else '',
+            ports.append({'name': label, 'up': up, 'speed': fmt_speed(int(speed)) if speed.lstrip('-').isdigit() else '',
                           'down': max(0, (rx1 - rx0) * 8 / 1e6 / dt), 'upl': max(0, (tx1 - tx0) * 8 / 1e6 / dt)})
         self.prev_net = cur
         return ports
-
-    def public_ip(self):
-        """Asks an outside service (public_ip_url) for the address the internet sees; at most every 15 min."""
-        now = time.time()
-        if now - getattr(self, 'pub_at', 0) >= self.cfg.get('public_ip_refresh_s', 900):
-            self.pub_at = now
-            try:
-                with urllib.request.urlopen(self.cfg.get('public_ip_url', 'https://api.ipify.org'), timeout=3) as r:
-                    ip = r.read(64).decode().strip()
-                if re.fullmatch(r'\d{1,3}(\.\d{1,3}){3}', ip):
-                    self.pub = ip
-            except Exception:
-                self.pub_at = now - self.cfg.get('public_ip_refresh_s', 900) + 60  # offline: retry in a minute
-        return getattr(self, 'pub', '-')
 
     def addressing(self):
         route = run(['ip', '-4', 'route', 'show', 'default'])
         dev = re.search(r'dev (\S+)', route)
         ip = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', dev[1]]) if dev else '')
         nb = re.search(r'inet (\d+\.\d+\.\d+\.\d+)', run(['ip', '-4', '-o', 'addr', 'show', 'dev', self.cfg.get('netbird_if', 'wt0')]))
-        return {'ip': ip[1] if ip else '-', 'public': self.public_ip(), 'netbird': nb[1] if nb else '-'}
+        return {'ip': ip[1] if ip else lan_ip(), 'public': self.public_ip(), 'netbird': nb[1] if nb else '-'}
 
     def temps(self, bays):
         try:
@@ -418,34 +534,232 @@ class Unraid:
             if self.prev_rapl is not None and e >= self.prev_rapl:
                 cpu_w = (e - self.prev_rapl) / 1e6 / dt
             self.prev_rapl = e
-        ups = {}
-        for line in run(['apcaccess']).splitlines():
-            if ':' in line:
-                k, v = line.split(':', 1)
-                ups[k.strip()] = v.strip()
-        # Only what can be queried: CPU from RAPL (measured), drives from Unraid's spin state (estimated
-        # per drive), other = UPS-measured whole server minus both.
-        est = self.cfg.get('power_estimates', {})
-        drives = sum(est.get('drive_standby_w', 0.5) if b['spundown'] else est.get('drive_active_w', 4.0) for b in bays if b)
-        total = None
-        if ups.get('LOADPCT') and (ups.get('NOMPOWER') or self.cfg.get('ups_nominal_w')):
-            nom = float(re.match(r'[\d.]+', ups.get('NOMPOWER', '') or '0')[0] or 0) or float(self.cfg.get('ups_nominal_w', 0))
-            total = float(re.match(r'[\d.]+', ups['LOADPCT'])[0]) / 100 * nom
-        if total is None:  # no UPS: nothing measures the rest, so use the configured guess
-            total = cpu_w + drives + est.get('other_w', 40)
-        other = max(0, total - cpu_w - drives)
-        status = ups.get('STATUS', '')
-        return {'total': total, 'parts': [cpu_w, drives, other],
-                'ups': None if not ups else {
-                    'state': 'on line' if 'ONLINE' in status else 'on battery' if 'ONBATT' in status else status.lower()[:11],
-                    'icon': 1 if 'ONLINE' in status else 3 if 'LOWBATT' in status else 2,
-                    'batt': float(re.match(r'[\d.]+', ups.get('BCHARGE', '0'))[0]),
-                    'runtime': float(re.match(r'[\d.]+', ups.get('TIMELEFT', '0'))[0])}}
+        return self.split_power(cpu_w, bays, self.ups())
+
+    def ups_raw(self):
+        return super().ups_raw() or parse_kv(run(['apcaccess']))  # NIS first; the apcaccess tool as a fallback
+
+    def list_sources(self):
+        print('Network interfaces (for "ports"):')
+        for line in read('/proc/net/dev').splitlines()[2:]:
+            name = line.split(':', 1)[0].strip()
+            up = read(f'/sys/class/net/{name}/carrier', '0').strip() == '1'
+            speed = read(f'/sys/class/net/{name}/speed', '-1').strip()
+            print(f'  {name:16} {"up" if up else "down":5} {fmt_speed(int(speed)) if speed.lstrip("-").isdigit() else "-"}')
+        print("Disks from Unraid's disks.ini (for \"bays\": use the id):")
+        cur = None
+        for line in read('/var/local/emhttp/disks.ini').splitlines():
+            if line.startswith('['):
+                cur = line.strip('[]"')
+            elif line.startswith('id=') and cur and line[3:].strip('"'):
+                print(f'  {cur:12} {line[3:].strip(chr(34))}')
+        print('sensors -j (for "temps": chip and feature):')
+        try:
+            data = json.loads(run(['sensors', '-j']) or '{}')
+        except ValueError:
+            data = {}
+        for chip, feats in data.items():
+            for feat, vals in feats.items():
+                if isinstance(vals, dict):
+                    v = [x for k, x in vals.items() if k.startswith('temp') and k.endswith('_input')]
+                    if v:
+                        print(f'  {chip:28} {feat:24} {v[0]:g}')
+        u = self.ups()
+        print('UPS:', u if u else 'none found (apcupsd)')
+        print('RAPL (CPU watts):', 'yes' if os.path.exists('/sys/class/powercap/intel-rapl:0/energy_uj') else 'not available')
 
     def system(self):
         ver = re.search(r'version="([^"]+)"', read('/etc/unraid-version'))
         up = float((read('/proc/uptime', '0').split() or ['0'])[0])
-        return {'version': f'Unraid {ver[1]}' if ver else os.uname().sysname, 'uptime': fmt_uptime(up)}
+        if ver:
+            name = f'Unraid {ver[1]}'
+        else:  # another Linux
+            rel = dict(re.findall(r'^(\w+)="?([^"\n]*)"?', read('/etc/os-release'), re.M))
+            name = f"{rel.get('NAME', os.uname().sysname)} {rel.get('VERSION_ID', '')}".strip()
+        return {'version': name, 'uptime': fmt_uptime(up)}
+
+
+# ---------------------------------------------------------------- real data: Windows
+class Windows(Source):
+    """Windows: psutil for CPU, memory, drives, network and uptime; LibreHardwareMonitor's web server for
+    temperatures, CPU watts and clocks; apcupsd (NIS) or a USB UPS that Windows shows as a battery."""
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        try:
+            import psutil
+        except ImportError:
+            log(f'psutil is not installed for this Python ({sys.executable}). Install it with:')
+            log(f'    "{sys.executable}" -m pip install -r requirements.txt')
+            sys.exit(1)
+        self.ps = psutil
+        self.prev_net = None
+        self.lhm_at, self.lhm_data, self.lhm_warned = 0, [], False
+        psutil.cpu_percent(percpu=True)  # start the measurement window
+
+    # -- LibreHardwareMonitor ------------------------------------------------
+    def lhm(self):
+        """All sensors from LibreHardwareMonitor's web server as [(path, sensor id, value)], cached for 1.5 s.
+        path = 'Hardware/Group/Sensor', e.g. 'Intel Core i5-12600K/Temperatures/CPU Package'."""
+        if time.time() - self.lhm_at < 1.5:
+            return self.lhm_data
+        self.lhm_at = time.time()
+        url = self.cfg.get('lhm_url', 'http://localhost:8085/data.json')
+        try:
+            with urllib.request.urlopen(url, timeout=1) as r:
+                tree = json.loads(r.read().decode('utf-8', 'replace'))
+        except Exception as e:
+            if not self.lhm_warned:
+                log(f'LibreHardwareMonitor not reachable at {url} ({e}): temperatures and CPU watts show 0. '
+                    'Start it and enable Options > Remote Web Server.')
+                self.lhm_warned = True
+            self.lhm_data = []
+            return self.lhm_data
+        self.lhm_warned = False
+        out = []
+
+        def walk(node, names):
+            names = names + [node.get('Text', '')]
+            if node.get('SensorId'):
+                raw = node.get('RawValue', node.get('Value'))
+                out.append(('/'.join(names[2:]), node['SensorId'], num(raw, None)))
+            for child in node.get('Children', []):
+                walk(child, names)
+        walk(tree, [])  # names[0] = 'Sensor' (root), names[1] = computer name
+        self.lhm_data = [s for s in out if s[2] is not None]
+        return self.lhm_data
+
+    def lhm_match(self, patterns):
+        """Values whose path or sensor id matches one of the glob patterns (case-insensitive)."""
+        if isinstance(patterns, str):
+            patterns = [patterns]
+        pats = [p.lower() for p in patterns or []]
+        return [v for path, sid, v in self.lhm() if any(fnmatch.fnmatch(path.lower(), p) or fnmatch.fnmatch(sid.lower(), p)
+                                                         for p in pats)]
+
+    # -- values ------------------------------------------------------------------
+    def cpu(self):
+        per = self.ps.cpu_percent(percpu=True) or [0]
+        phys = self.ps.cpu_count(logical=False) or len(per)
+        # Windows numbers a core's hyper-threads next to each other: average them into physical cores.
+        n = len(per) // phys if phys and len(per) % phys == 0 else 1
+        cores = [sum(per[i * n:(i + 1) * n]) / n for i in range(len(per) // n)]
+        clocks = self.lhm_match(self.cfg.get('lhm_cpu_clock', ['*/clocks/core #*', '*/clocks/p-core #*']))
+        if clocks:
+            ghz = sum(clocks) / len(clocks) / 1000
+        else:  # Windows itself only reports the base clock
+            f = self.ps.cpu_freq()
+            ghz = f.current / 1000 if f else 0
+        return {'total': sum(per) / len(per), 'cores': cores, 'ghz': ghz}
+
+    def memory(self):
+        vm = self.ps.virtual_memory()
+        cached = max(0, vm.available - vm.free)  # standby list: memory Windows uses as cache
+        return {'total': vm.total, 'apps': vm.total - vm.available, 'zfs': 0, 'cached': cached, 'free': vm.free}
+
+    def disks(self):
+        """`bays`: a drive or folder per bay ("C:\\\\", "D:\\\\"), or {"path": ..., "temp": <LHM pattern>}."""
+        bays = []
+        for b in self.cfg.get('bays', []):
+            spec = b if isinstance(b, dict) else {'path': b}
+            if not spec.get('path'):
+                bays.append(None)
+                continue
+            try:
+                used = self.ps.disk_usage(spec['path']).percent
+            except OSError:
+                bays.append(None)
+                continue
+            temps = self.lhm_match(spec['temp']) if spec.get('temp') else []
+            bays.append({'used': used, 'health': 1, 'temp': max(temps) if temps else None, 'spundown': False})
+        return bays
+
+    def network(self, dt):
+        io = self.ps.net_io_counters(pernic=True)
+        stats = self.ps.net_if_stats()
+        ports = []
+        for name, label in port_entries(self.cfg):
+            c = io.get(name)
+            cur = (c.bytes_recv, c.bytes_sent) if c else (0, 0)
+            rx0, tx0 = (self.prev_net or {}).get(name, cur)
+            st = stats.get(name)
+            ports.append({'name': label, 'up': bool(st and st.isup),
+                          'speed': fmt_speed(st.speed) if st and st.speed else '',
+                          'down': max(0, (cur[0] - rx0) * 8 / 1e6 / dt), 'upl': max(0, (cur[1] - tx0) * 8 / 1e6 / dt)})
+        self.prev_net = {n: (c.bytes_recv, c.bytes_sent) for n, c in io.items()}
+        return ports
+
+    def addressing(self):
+        import socket
+        nb = [a.address for a in self.ps.net_if_addrs().get(self.cfg.get('netbird_if', 'wt0'), []) if a.family == socket.AF_INET]
+        return {'ip': lan_ip(), 'public': self.public_ip(), 'netbird': nb[0] if nb else '-'}
+
+    def temps(self, bays):
+        """`temps` entries: {"lhm": <pattern or list>} (the hottest match is shown) or {"source": "hdd_max"}."""
+        out = []
+        for spec in self.cfg.get('temps', []):
+            v = None
+            if spec.get('source') == 'hdd_max':
+                t = [b['temp'] for b in bays if b and b['temp'] is not None]
+                v = max(t) if t else None
+            elif spec.get('lhm'):
+                t = self.lhm_match(spec['lhm'])
+                v = max(t) if t else None
+            out.append({'v': v, 'warn': spec.get('warn', 80), 'crit': spec.get('crit', 95)})
+        return out
+
+    def power(self, dt, bays):
+        w = self.lhm_match(self.cfg.get('lhm_cpu_power', ['*/powers/cpu package', '*/powers/package']))
+        return self.split_power(max(w) if w else 0, bays, self.ups())
+
+    def ups(self):
+        u = super().ups()  # apcupsd for Windows, if installed
+        if u:
+            return u
+        try:
+            b = self.ps.sensors_battery()  # a USB UPS shows up as a battery
+        except Exception:
+            b = None
+        if b is None or not self.cfg.get('ups_from_battery', True):
+            return None
+        mins = b.secsleft / 60 if isinstance(b.secsleft, (int, float)) and b.secsleft > 0 else 0
+        return {'state': 'on line' if b.power_plugged else 'on battery', 'icon': 1 if b.power_plugged else 2,
+                'batt': b.percent, 'runtime': mins, 'watts': None}
+
+    def list_sources(self):
+        import socket
+        print('Network adapters (for "ports"):')
+        for name, st in sorted(self.ps.net_if_stats().items()):
+            ip = [a.address for a in self.ps.net_if_addrs().get(name, []) if a.family == socket.AF_INET]
+            print(f'  {name!r:32} {"up" if st.isup else "down":5} {fmt_speed(st.speed) or "-":5} {ip[0] if ip else ""}')
+        print('Drives (for "bays"):')
+        for d in self.ps.disk_partitions():
+            try:
+                print(f'  {d.mountpoint!r:10} {d.fstype:6} {self.ps.disk_usage(d.mountpoint).percent:5.1f} % used')
+            except OSError:
+                pass
+        self.lhm_at = 0
+        sensors = self.lhm()
+        print(f'LibreHardwareMonitor sensors (for "temps", "lhm_cpu_power", bay "temp"): {len(sensors)} found')
+        for path, sid, v in sensors:
+            if any(k in sid for k in ('/temperature/', '/power/', '/clock/')):
+                print(f'  {path:60} {sid:36} {v:g}')
+        u = self.ups()
+        print('UPS:', u if u else 'none found (apcupsd on ' + f"{self.cfg.get('ups_host', '127.0.0.1')}:{self.cfg.get('ups_port', 3551)}, or a USB UPS battery)")
+
+    def system(self):
+        import platform
+        name = f'Windows {platform.release()}'
+        try:
+            import winreg
+            build = sys.getwindowsversion().build
+            k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Windows NT\CurrentVersion')
+            edition = winreg.QueryValueEx(k, 'EditionID')[0]
+            name = f"Windows {'11' if build >= 22000 else platform.release()} " + \
+                {'Professional': 'Pro', 'Core': 'Home', 'Enterprise': 'Ent', 'Education': 'Edu'}.get(edition, '')
+        except Exception:
+            pass
+        return {'version': name.strip(), 'uptime': fmt_uptime(time.time() - self.ps.boot_time())}
 
 
 # ---------------------------------------------------------------- simulated data (--demo)
@@ -493,6 +807,9 @@ class Demo:
         parts = [cpu, 34, 38]
         return {'total': sum(parts), 'parts': parts,
                 'ups': {'state': 'on line', 'icon': 1, 'batt': 100, 'runtime': 42}}
+
+    def list_sources(self):
+        print('--demo uses simulated values: there are no sources to list. Run without --demo.')
 
     def system(self):
         return {'version': 'Unraid 7.2.2', 'uptime': fmt_uptime(12 * 86400 + 4 * 3600 + time.time() - self.t0)}
@@ -600,14 +917,26 @@ def main():
     ap.add_argument('--page', type=int, choices=(0, 1), help='switch the screen to page 0 (dark) or 1 (light) at start')
     ap.add_argument('--debug', action='store_true', help='print every frame sent and every byte received')
     ap.add_argument('--list-ports', action='store_true', help='list serial ports and exit')
+    ap.add_argument('--list-sources', action='store_true',
+                    help='show the adapter, drive and sensor names to put in config.json, and exit')
+    ap.add_argument('--log', help='append messages to this file instead of the console (for a background task)')
     args = ap.parse_args()
+    if args.log:
+        sys.stdout = sys.stderr = open(args.log, 'a', buffering=1, encoding='utf-8')
+    elif sys.stdout is None:  # pythonw.exe without --log: no console to print to
+        sys.stdout = sys.stderr = open(os.devnull, 'w')
     if args.list_ports:
         list_ports()
         return
 
-    cfg_path = args.config if os.path.exists(args.config) else os.path.join(HERE, 'config.example.json')
+    example = 'config.windows.example.json' if os.name == 'nt' else 'config.example.json'
+    cfg_path = args.config if os.path.exists(args.config) else os.path.join(HERE, example)
     cfg = json.load(open(cfg_path))
     addresses = json.load(open(os.path.join(HERE, 'addresses.json')))
+    src = Demo(cfg) if args.demo else Windows(cfg) if os.name == 'nt' else Unraid(cfg)
+    if args.list_sources:
+        src.list_sources()
+        return
     if os.name != 'posix' and not args.dry_run:
         try:
             import serial  # noqa: F401
@@ -619,8 +948,7 @@ def main():
         single_instance()
     scr = Screen(args.port or cfg['port'], args.baud or cfg['baud'], args.dry_run, addresses,
                  cfg.get('curve_scale', 'height'), args.debug)
-    src = Demo(cfg) if args.demo else Unraid(cfg)
-    log(f'nasdash started ({"demo" if args.demo else "real"} data, config {os.path.basename(cfg_path)})')
+    log(f'nasdash started ({"demo" if args.demo else "real " + type(src).__name__} data, config {os.path.basename(cfg_path)})')
 
     def tick(fast_only):
         try:
@@ -666,13 +994,17 @@ def main():
 
 def single_instance():
     """A second copy (e.g. the startup script run twice) would interleave frames: exit instead."""
-    if os.name != 'posix':
-        return
-    import fcntl
     global _lock
-    _lock = open('/tmp/nasdash.lock', 'w')
+    import tempfile
+    _lock = open(os.path.join(tempfile.gettempdir(), 'nasdash.lock'), 'a+')
     try:
-        fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if os.name == 'nt':
+            import msvcrt
+            _lock.seek(0)
+            msvcrt.locking(_lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         log('nasdash is already running - exiting')
         sys.exit(1)

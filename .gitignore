@@ -14,3 +14,6 @@ SerialPortCommands.csv
 # Feeder: local settings and Python cache
 feeder/config.json
 __pycache__/
+
+# Feeder log (Windows startup task)
+*.log

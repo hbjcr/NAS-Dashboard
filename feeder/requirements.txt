@@ -1,4 +1,4 @@
-# The feeder only needs Python 3.8+ and, on Windows, pyserial.
-# On Linux/Unraid the serial port is driven with the standard library (termios), so nothing is installed there.
-#   Windows:  py -m pip install -r requirements.txt
+# Linux/Unraid: nothing to install (standard library only).
+# Windows:      py -3 -m pip install -r requirements.txt
 pyserial>=3.5; sys_platform == "win32"
+psutil>=5.9; sys_platform == "win32"

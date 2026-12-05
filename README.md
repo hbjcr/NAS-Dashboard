@@ -1,6 +1,6 @@
 # NAS Dashboard
 
-A live status screen for an Unraid NAS on a 960 × 320 UART touch display. The display is programmed with **UI Editor II V2.30**, and a small Python script on the server sends it real-time stats over a serial connection.
+A live status screen for an Unraid NAS, or a Windows PC, on a 960 × 320 UART touch display. The display is programmed with **UI Editor II V2.30**. A small Python script on the machine it monitors sends it real-time stats over a serial connection, and runs the same way on **Unraid/Linux and Windows**.
 
 | Dark (start page) | Light |
 |---|---|
@@ -19,8 +19,8 @@ The two pages are identical except for their colours. Tapping **Light/Dark** in 
 | 960 × 320 UART TFT touch display programmable with UI Editor II (V2.30) | Landscape, mounted upside down (the project rotates the image 180°) |
 | Serial connection from the server to the display | A USB-to-serial (TTL UART) adapter, or the display's own USB-serial port if it has one. Check your display's datasheet for its UART voltage and power before wiring: TX → RX, RX → TX, GND → GND |
 | Windows PC with UI Editor II V2.30 | To open, edit and build the project |
-| Unraid server | Unraid 7 with the *Python 3 for UNRAID* and *User Scripts* plugins (Community Apps). The script also runs on other Linux machines, but some data sources are Unraid's |
-| Optional: UPS on apcupsd | Unraid's built-in UPS support. It provides the whole-server watts, battery level and runtime |
+| The machine to monitor | **Unraid 7** with the *Python 3 for UNRAID* and *User Scripts* plugins (Community Apps). Other Linux works too, but disks come from Unraid's disk list. **Or Windows 10/11** with Python 3 and, for temperatures and CPU watts, LibreHardwareMonitor |
+| Optional: UPS on apcupsd | Unraid's built-in UPS support, or apcupsd for Windows. It provides the whole-system watts, battery level and runtime. On Windows a USB UPS seen as a battery also gives battery level and runtime |
 
 ## Repository layout
 
@@ -87,64 +87,58 @@ The display settings in `NAS_Dashboard.ini` that matter:
 
 ## Python dependencies
 
-The feeder is one file, `feeder/nasdash.py`. It needs **Python 3.8 or newer** and nothing outside the standard library, except **pyserial on Windows**:
+The feeder is one file, `feeder/nasdash.py`, and needs **Python 3.8 or newer**. What else it needs depends on the platform:
 
 | System | Python | Packages | How |
 |---|---|---|---|
-| Windows | python.org installer (tick *Add python.exe to PATH*); check with `py -3 --version` | `pyserial` | `py -3 -m pip install -r feeder\requirements.txt`, then run the script with `py -3 nasdash.py`. Use `py -3`, not plain `py`: plain `py` follows the script's `#!` line and can start a different Python (often the Microsoft Store one) that doesn't have pyserial. `demo-windows.bat` handles all of this |
-| Unraid | **Python 3 for UNRAID** plugin (Community Apps); check with `python3 --version` | none | On Linux the serial port is driven with the standard library (`termios`), so nothing needs reinstalling after a reboot. Unraid keeps its system files in RAM, which wipes anything installed with pip |
+| Windows | python.org installer (tick *Add python.exe to PATH*); check with `py -3 --version` | `pyserial`, `psutil` | The `.bat` files install them on first use. By hand: `py -3 -m pip install -r feeder\requirements.txt`. Run the script with `py -3 nasdash.py`, not plain `py`: plain `py` follows the script's `#!` line and can start a different Python (often the Microsoft Store one) that doesn't have the packages |
+| Unraid | **Python 3 for UNRAID** plugin (Community Apps); check with `python3 --version` | none | On Linux everything uses the standard library, including the serial port (`termios`). Nothing needs reinstalling after a reboot: Unraid keeps its system files in RAM, which wipes anything installed with pip |
 | Other Linux | the distribution's `python3` | none | Same as Unraid |
 
-`--dry-run` works anywhere without a serial port or pyserial.
+`--dry-run` works anywhere without a serial port.
 
-On the server, real mode also reads these command-line tools if they're there. Without them, the related values show 0 or "-":
+Outside Python, real mode reads these if they're available. Without them, the related values show 0 or "-":
 
-| Tool | For | On Unraid |
-|---|---|---|
-| `sensors` (lm-sensors) | temperatures | Set up sensor drivers with the *Dynamix System Temperature* plugin if `sensors` shows nothing |
-| `apcaccess` (apcupsd) | UPS status and whole-server watts | Built in; enable the UPS under *Settings → UPS Settings* |
-| `ip` (iproute2) | LAN and NetBird addresses | Built in |
-| internet access | public IP (`api.ipify.org`) | — |
+| Source | For | Unraid | Windows |
+|---|---|---|---|
+| `sensors` (lm-sensors) | temperatures | Set up drivers with the *Dynamix System Temperature* plugin if `sensors` shows nothing | — |
+| [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) | temperatures, CPU watts, real CPU clocks | — | Run it as administrator with *Options → Remote Web Server → Run* |
+| apcupsd (port 3551) | UPS status and whole-system watts | Built in; enable the UPS under *Settings → UPS Settings* | [apcupsd for Windows](http://www.apcupsd.org/), or a USB UPS Windows shows as a battery (no watts) |
+| internet access | public IP (`api.ipify.org`) | ✓ | ✓ |
 
-## 2. Try it from a Windows PC (demo data)
+## 2. Try the screen with demo data
 
-This tests the display and the serial link before the server is involved.
+This tests the display and the serial link with simulated values, before any configuration. It works the same on any machine; on Windows:
 
 1. Install Python (see *Python dependencies* above).
-2. Connect the display. Find its COM port with `feeder\demo-windows.bat list` or in Device Manager → Ports (COM & LPT).
-3. Run `feeder\demo-windows.bat` (it uses **COM3**; add your port if it's different, e.g. `demo-windows.bat COM5`). The first run installs pyserial.
+2. Connect the display. Find its COM port with `feeder\run-windows.bat list` or in Device Manager → Ports (COM & LPT).
+3. Run `feeder\demo-windows.bat` (it uses **COM3**; add your port if it's different, e.g. `demo-windows.bat COM5`). The first run installs the packages.
 
 Every widget should start moving within a few seconds. Add `--debug` to see each frame sent and anything the display sends back. Tapping Light/Dark should print a `<- received` line.
 
-## 3. Run it on Unraid (real data)
+## 3. Run it with real data
 
-Full details are in [feeder/README.md](feeder/README.md). In short:
+Full step-by-step instructions for both platforms are in **[feeder/README.md](feeder/README.md)**. In short:
 
-1. Install **Python 3 for UNRAID** and **User Scripts** from Community Apps. No pip packages are needed: on Linux the script drives the serial port with Python's standard library.
+**Unraid**
+1. Install **Python 3 for UNRAID** and **User Scripts** from Community Apps.
 2. Copy the `feeder` folder to `/mnt/user/appdata/nasdash`.
-3. Find the port with `python3 /mnt/user/appdata/nasdash/nasdash.py --list-ports`. Use the `/dev/serial/by-id/...` path, which survives reboots.
-4. Copy `config.example.json` to `config.json` and fill it in: the port, the drive serial number for each bay D1–D8, network interface names, and the `sensors -j` chip/feature for each temperature.
-5. Check it with `python3 nasdash.py --dry-run --once`. Any value that stays 0 points to a config entry to fix.
-6. In User Scripts, create a script from `unraid-start.sh` and schedule it **At Startup of Array**. Run it once by hand to start now. The log is `/var/log/nasdash.log`.
+3. Copy `config.example.json` to `config.json`. Run `python3 nasdash.py --list-sources` to see your interfaces, disk ids, sensors and UPS, then fill in the config.
+4. Check it with `python3 nasdash.py --dry-run --once`.
+5. In User Scripts, create a script from `unraid-start.sh` scheduled **At Startup of Array**. The log is `/var/log/nasdash.log`.
+
+**Windows**
+1. Install Python, and LibreHardwareMonitor with its web server turned on.
+2. Copy `feeder\config.windows.example.json` to `config.json`. Run `run-windows.bat sources` to see your adapters, drives, sensors and UPS, then fill in the config.
+3. Try it with `run-windows.bat`.
+4. Run `install-windows-task.bat` to start it, without a window, every time you sign in. The log is `feeder\nasdash.log`; `remove-windows-task.bat` undoes it.
 
 Once running it needs no attention:
 - Values refresh every 2 s (CPU, network, clock) or 10 s (the rest).
 - Everything is resent every 60 s, after a Light/Dark tap, and when a disconnected adapter comes back.
 - A failing sensor is logged once and doesn't stop the others.
 
-### Where each value comes from
-
-| Tile | Source |
-|---|---|
-| Status bar | `/etc/unraid-version`, `/proc/uptime`, the server clock |
-| CPU, cores | `/proc/stat`, `/proc/cpuinfo` |
-| Disks | Unraid's `/var/local/emhttp/disks.ini` (usage, health colour, temperature, spin state), matched to bays by serial number |
-| Memory | `/proc/meminfo` and ZFS ARC statistics |
-| Network | `/proc/net/dev`, `/sys/class/net/*`. Public IP from `api.ipify.org` every 15 min. NetBird IP from the `wt0` interface |
-| Temps | `sensors -j` (lm-sensors). *HDD max* = hottest drive from Unraid |
-| Power | Whole server = UPS load × rated watts (`apcaccess`). CPU = Intel RAPL energy counter. Drives = spinning/standby count × watts from the config (an estimate, shown with ~). Other = the rest |
-
-Some sensors depend on hardware: not every board exposes a chipset, RAM, NIC or HBA temperature to `sensors`, and RAPL is missing on some CPUs. Unavailable values show 0.
+The feeder README has a table of where each value comes from on each platform. Some sensors depend on hardware: not every board exposes a chipset, RAM, NIC or HBA temperature, and some CPUs don't report their watts. Unavailable values show 0.
 
 ---
 
@@ -177,5 +171,8 @@ You can edit the pages in UI Editor directly. Change both pages the same way so 
 | Notepad won't save a project file in place | Program Files permissions (see step 1.2) |
 | Taps do nothing | Make sure backlight dimming is off (`AutoBL: 0`). The Light/Dark area is x 860–960, y 0–75 |
 | Graphs are flat, too tall or clipped | Set `curve_scale` in `config.json`, e.g. `100` or `200` instead of `"height"` |
-| A temperature or power value stays 0 | Run `sensors -j` or `apcaccess` on the server and fix the matching `config.json` entry |
+| A temperature or power value stays 0 | Run `nasdash.py --list-sources` (Windows: `run-windows.bat sources`) and fix the matching `config.json` entry |
+| Windows: all temperatures and CPU watts are 0 | LibreHardwareMonitor isn't running, isn't running as administrator, or its *Remote Web Server* is off. The log says so once |
+| Windows: `No module named 'serial'` or `'psutil'` | Start it with the `.bat` files or `py -3 nasdash.py`, not plain `py` (see *Python dependencies*) |
+| Windows: the startup task does nothing | Check `feeder\nasdash.log`. The task runs `pythonw.exe` with `config.json` from the feeder folder |
 | Graphs empty after switching theme | The feeder resends them when the display reports the tap. Check with `--debug` that a `<- received` line appears |
