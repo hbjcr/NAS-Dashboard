@@ -1,0 +1,33 @@
+services:
+  nas-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nas-dashboard-feeder:latest
+    container_name: nas-dashboard
+    restart: unless-stopped
+
+    # Unraid host stats and network interface names are read directly.
+    pid: host
+    network_mode: host
+
+    # Required for lm-sensors hardware access on many Unraid systems.
+    # For tighter isolation, replace this with tested device/capability access.
+    privileged: true
+
+    devices:
+      # Set SERIAL_DEVICE to the host USB-UART device (e.g. /dev/ttyUSB0
+      # or /dev/ttyACM0). Inside the container it is exposed at /dev/ttyUSB0.
+      - ${SERIAL_DEVICE:-/dev/ttyUSB0}:/dev/ttyUSB0
+
+    volumes:
+      - ${APPDATA_PATH:-/mnt/user/appdata/nas-dashboard}:/config
+      - /sys:/sys:ro
+      - /var/local/emhttp/disks.ini:/var/local/emhttp/disks.ini:ro
+      - /etc/unraid-version:/etc/unraid-version:ro
+
+    command:
+      - --config
+      - /config/config.json
+      - --port
+      - ${SERIAL_PORT:-/dev/ttyUSB0}
