@@ -15,7 +15,7 @@ env:
 
 jobs:
   docker:
-    name: Build and push Docker image
+    name: Build, publish, and update Docker Hub metadata
     runs-on: ubuntu-latest
     environment:
       name: docker hub
@@ -61,3 +61,13 @@ jobs:
 
       - name: Verify published latest tag
         run: docker buildx imagetools inspect ${{ env.IMAGE_NAME }}:latest
+
+      - name: Update Docker Hub repository description and overview
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: hbjcr
+          password: ${{ secrets.token }}
+          repository: hbjcr/nas-dashboard
+          short-description: "Docker feeder for an Unraid NAS Dashboard UART touchscreen; streams live system stats over serial."
+          readme-filepath: ./feeder/docker/README.md
+          enable-url-completion: true
