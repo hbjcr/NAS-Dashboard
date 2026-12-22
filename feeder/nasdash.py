@@ -259,6 +259,15 @@ class Screen:
 
 
 # ---------------------------------------------------------------- helpers
+
+
+def host_path(path):
+    """Use mounted host filesystems in Docker, otherwise native Linux paths."""
+    host = '/host' + path
+    if os.path.exists('/host/proc') and (os.path.exists(host) or path.startswith(('/proc/', '/sys/'))):
+        return host
+    return path
+
 def read(path, default=''):
     try:
         with open(path) as f:
@@ -571,14 +580,14 @@ class Unraid(Source):
     def _core_map(self):
         """Group logical CPUs by physical core -> [[cpu ids of C0], [C1], ...]."""
         cores = collections.defaultdict(list)
-        for p in glob.glob('/sys/devices/system/cpu/cpu[0-9]*/topology/core_id'):
+        for p in glob.glob(host_path('/sys/devices/system/cpu/cpu[0-9]*/topology/core_id')):
             cpu = int(re.search(r'cpu(\d+)/', p)[1])
             cores[int(read(p, '0'))].append(cpu)
         return [sorted(v) for _, v in sorted(cores.items())]
 
     def cpu(self):
         rows = {}
-        for line in read('/proc/stat').splitlines():
+        for line in read(host_path('/proc/stat')).splitlines():
             if line.startswith('cpu'):
                 p = line.split()
                 vals = list(map(int, p[1:]))
@@ -593,13 +602,13 @@ class Unraid(Source):
             out['total'] = busy('cpu')
             out['cores'] = [sum(busy(f'cpu{c}') for c in grp) / len(grp) for grp in self.cores]
         self.prev_cpu = rows
-        mhz = [float(m) for m in re.findall(r'cpu MHz\s*:\s*([\d.]+)', read('/proc/cpuinfo'))]
+        mhz = [float(m) for m in re.findall(r'cpu MHz\s*:\s*([\d.]+)', read(host_path('/proc/cpuinfo')))]
         out['ghz'] = (sum(mhz) / len(mhz) / 1000) if mhz else 0
         return out
 
     def memory(self):
-        m = {k: int(v) * 1024 for k, v in re.findall(r'^(\w+):\s+(\d+)', read('/proc/meminfo'), re.M)}
-        arc = re.search(r'^size\s+\d+\s+(\d+)', read('/proc/spl/kstat/zfs/arcstats'), re.M)
+        m = {k: int(v) * 1024 for k, v in re.findall(r'^(\w+):\s+(\d+)', read(host_path('/proc/meminfo')), re.M)}
+        arc = re.search(r'^size\s+\d+\s+(\d+)', read(host_path('/proc/spl/kstat/zfs/arcstats')), re.M)
         arc = int(arc[1]) if arc else 0
         total = m.get('MemTotal', 1)
         cached = m.get('Cached', 0) + m.get('Buffers', 0) + m.get('SReclaimable', 0)
@@ -610,7 +619,7 @@ class Unraid(Source):
     def disks(self):
         """Unraid's /var/local/emhttp/disks.ini: usage, health colour, temperature per disk."""
         ini, cur = {}, None
-        for line in read('/var/local/emhttp/disks.ini').splitlines():
+        for line in read(host_path('/var/local/emhttp/disks.ini')).splitlines():
             if line.startswith('['):
                 cur = ini.setdefault(line.strip('[]"'), {})
             elif '=' in line and cur is not None:
@@ -637,7 +646,7 @@ class Unraid(Source):
 
     def network(self, dt):
         cur = {}
-        for line in read('/proc/net/dev').splitlines()[2:]:
+        for line in read(host_path('/proc/net/dev')).splitlines()[2:]:
             name, data = line.split(':', 1)
             f = data.split()
             cur[name.strip()] = (int(f[0]), int(f[8]))
@@ -645,8 +654,8 @@ class Unraid(Source):
         for name, label in self.port_list():
             rx0, tx0 = (self.prev_net or {}).get(name, cur.get(name, (0, 0)))
             rx1, tx1 = cur.get(name, (0, 0))
-            up = read(f'/sys/class/net/{name}/carrier', '0').strip() == '1'
-            speed = read(f'/sys/class/net/{name}/speed', '-1').strip()
+            up = read(host_path(f'/sys/class/net/{name}/carrier'), '0').strip() == '1'
+            speed = read(host_path(f'/sys/class/net/{name}/speed'), '-1').strip()
             ports.append({'name': label, 'up': up, 'speed': fmt_speed(int(speed)) if speed.lstrip('-').isdigit() else '',
                           'down': max(0, (rx1 - rx0) * 8 / 1e6 / dt), 'upl': max(0, (tx1 - tx0) * 8 / 1e6 / dt)})
         self.prev_net = cur
@@ -654,8 +663,8 @@ class Unraid(Source):
 
     def detect_ports(self):
         """Physical interfaces (they have a device behind them), in name order: eth0, eth1, ..."""
-        names = [n for n in os.listdir('/sys/class/net') if os.path.exists(f'/sys/class/net/{n}/device')
-                 and not VIRTUAL_ADAPTER.search(n)] if os.path.isdir('/sys/class/net') else []
+        names = [n for n in os.listdir(host_path(host_path('/sys/class/net'))) if os.path.exists(host_path(f'/sys/class/net/{n}/device'))
+                 and not VIRTUAL_ADAPTER.search(n)] if os.path.isdir(host_path(host_path('/sys/class/net'))) else []
         names.sort(key=lambda n: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', n)])
         return [(n, n[:6]) for n in names[:3]]
 
@@ -680,7 +689,7 @@ class Unraid(Source):
         return linux_temp(self.sensors, spec) if spec.get('chip') else None
 
     def power(self, dt, bays):
-        rapl = read('/sys/class/powercap/intel-rapl:0/energy_uj', '').strip()
+        rapl = read(host_path('/sys/class/powercap/intel-rapl:0/energy_uj'), '').strip()
         cpu_w = 0
         if rapl.isdigit():
             e = int(rapl)
@@ -694,14 +703,14 @@ class Unraid(Source):
 
     def list_sources(self):
         print('Network interfaces (for "ports"):')
-        for line in read('/proc/net/dev').splitlines()[2:]:
+        for line in read(host_path('/proc/net/dev')).splitlines()[2:]:
             name = line.split(':', 1)[0].strip()
-            up = read(f'/sys/class/net/{name}/carrier', '0').strip() == '1'
-            speed = read(f'/sys/class/net/{name}/speed', '-1').strip()
+            up = read(host_path(f'/sys/class/net/{name}/carrier'), '0').strip() == '1'
+            speed = read(host_path(f'/sys/class/net/{name}/speed'), '-1').strip()
             print(f'  {name:16} {"up" if up else "down":5} {fmt_speed(int(speed)) if speed.lstrip("-").isdigit() else "-"}')
         print("Disks from Unraid's disks.ini (for \"bays\": use the id):")
         cur = None
-        for line in read('/var/local/emhttp/disks.ini').splitlines():
+        for line in read(host_path('/var/local/emhttp/disks.ini')).splitlines():
             if line.startswith('['):
                 cur = line.strip('[]"')
             elif line.startswith('id=') and cur and line[3:].strip('"'):
@@ -719,15 +728,15 @@ class Unraid(Source):
                         print(f'  {chip:28} {feat:24} {v[0]:g}')
         u = self.ups()
         print('UPS:', u if u else 'none found (apcupsd)')
-        print('RAPL (CPU watts):', 'yes' if os.path.exists('/sys/class/powercap/intel-rapl:0/energy_uj') else 'not available')
+        print('RAPL (CPU watts):', 'yes' if os.path.exists(host_path('/sys/class/powercap/intel-rapl:0/energy_uj')) else 'not available')
 
     def system(self):
-        ver = re.search(r'version="([^"]+)"', read('/etc/unraid-version'))
-        up = float((read('/proc/uptime', '0').split() or ['0'])[0])
+        ver = re.search(r'version="([^"]+)"', read(host_path('/etc/unraid-version')))
+        up = float((read(host_path('/proc/uptime'), '0').split() or ['0'])[0])
         if ver:
             name = f'Unraid {ver[1]}'
         else:  # another Linux
-            rel = dict(re.findall(r'^(\w+)="?([^"\n]*)"?', read('/etc/os-release'), re.M))
+            rel = dict(re.findall(r'^(\w+)="?([^"\n]*)"?', read(host_path('/etc/os-release')), re.M))
             name = f"{rel.get('NAME', os.uname().sysname)} {rel.get('VERSION_ID', '')}".strip()
         return {'version': name, 'uptime': fmt_uptime(up)}
 
